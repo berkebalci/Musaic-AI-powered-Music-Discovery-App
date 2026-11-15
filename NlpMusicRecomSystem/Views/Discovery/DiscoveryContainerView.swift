@@ -61,11 +61,11 @@ struct DiscoveryContainerView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(Theme.primary)
 
-            Text("All caught up!")
+            Text(AppStrings.Discovery.EmptyState.title)
                 .font(Theme.titleFont)
                 .foregroundColor(Theme.textPrimary)
 
-            Text("You've swiped through all recommendations.\nTry a new mood!")
+            Text(AppStrings.Discovery.EmptyState.message)
                 .font(Theme.bodyFont)
                 .foregroundColor(Theme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -73,7 +73,7 @@ struct DiscoveryContainerView: View {
             Button {
                 viewModel.goBackToMoodInput()
             } label: {
-                Text("New Mood")
+                Text(AppStrings.Discovery.EmptyState.button)
                     .font(Theme.captionFont)
                     .foregroundColor(.white)
                     .padding(.horizontal, 32)
@@ -99,7 +99,7 @@ struct DiscoveryContainerView: View {
                 .font(.system(size: 48))
                 .foregroundStyle(Theme.accentPink)
 
-            Text("Something went wrong")
+            Text(AppStrings.Discovery.ErrorState.title)
                 .font(Theme.headlineFont)
                 .foregroundColor(Theme.textPrimary)
 
@@ -111,7 +111,7 @@ struct DiscoveryContainerView: View {
             Button {
                 viewModel.goBackToMoodInput()
             } label: {
-                Text("Try Again")
+                Text(AppStrings.Discovery.ErrorState.retryButton)
                     .font(Theme.captionFont)
                     .foregroundColor(.white)
                     .padding(.horizontal, 32)

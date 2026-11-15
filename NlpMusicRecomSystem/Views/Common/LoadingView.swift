@@ -39,11 +39,11 @@ struct LoadingView: View {
                 }
 
                 VStack(spacing: 8) {
-                    Text("Analyzing your mood")
+                    Text(AppStrings.Common.analyzingMood)
                         .font(Theme.headlineFont)
                         .foregroundColor(Theme.textPrimary)
 
-                    Text("Finding the perfect tracks...")
+                    Text(AppStrings.Common.findingTracks)
                         .font(Theme.bodyFont)
                         .foregroundColor(Theme.textSecondary)
                 }

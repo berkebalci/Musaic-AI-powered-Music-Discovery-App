@@ -54,11 +54,11 @@ struct LoginView: View {
                                     .clipShape(Circle())
                             }
 
-                            Text("Welcome Back")
+                            Text(AppStrings.Auth.Login.welcomeBack)
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
                                 .foregroundColor(Theme.textPrimary)
 
-                            Text("Sign in to continue your music journey")
+                            Text(AppStrings.Auth.Login.subtitle)
                                 .font(Theme.bodyFont)
                                 .foregroundColor(Theme.textSecondary)
                                 .multilineTextAlignment(.center)
@@ -206,10 +206,17 @@ struct LoginView: View {
     // MARK: - Legal Notice
 
     private var legalNoticeText: AttributedString {
-        let text = "Giriş yaparak [Kullanım Koşulları](\(AppLinks.termsOfUse.absoluteString)) ve [Gizlilik Sözleşmesi](\(AppLinks.privacyPolicy.absoluteString))'ni kabul etmiş olursunuz."
+        let text = AppStrings.Auth.Login.legalNotice(
+            termsURL: AppLinks.termsOfUse.absoluteString,
+            privacyURL: AppLinks.privacyPolicy.absoluteString,
+            kvkkURL: AppLinks.kvkk.absoluteString
+        )
         if let attributed = try? AttributedString(markdown: text) {
             return attributed
         }
-        return AttributedString("Giriş yaparak Kullanım Koşulları ve Gizlilik Sözleşmesi'ni kabul etmiş olursunuz.")
+        return AttributedString(L(
+            "By signing in you accept the Terms of Use, Privacy Policy, and KVKK.",
+            "Giriş yaparak Kullanım Koşulları, Gizlilik Politikası ve KVKK metnini kabul etmiş olursunuz."
+        ))
     }
 }

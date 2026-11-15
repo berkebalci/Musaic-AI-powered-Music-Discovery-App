@@ -35,7 +35,7 @@ struct FavoritesView: View {
                     ProgressView()
                         .tint(Theme.primary)
                         .scaleEffect(1.2)
-                    Text("Loading favorites...")
+                    Text(AppStrings.Favorites.loading)
                         .font(Theme.bodyFont)
                         .foregroundColor(Theme.textSecondary)
                         .padding(.top, 12)
@@ -74,7 +74,7 @@ struct FavoritesView: View {
 
             Spacer()
 
-            Text("Favorites")
+            Text(AppStrings.Favorites.title)
                 .font(Theme.headlineFont)
                 .foregroundColor(Theme.textPrimary)
 
@@ -101,7 +101,7 @@ struct FavoritesView: View {
                 .foregroundColor(Theme.textTertiary)
 
             TextField("", text: $viewModel.searchText,
-                      prompt: Text("Search favorites...")
+                      prompt: Text(AppStrings.Favorites.searchPlaceholder)
                         .foregroundColor(Theme.textTertiary)
             )
             .foregroundColor(Theme.textPrimary)
@@ -155,11 +155,11 @@ struct FavoritesView: View {
                 .font(.system(size: 48))
                 .foregroundColor(Theme.textTertiary)
 
-            Text("No favorites yet")
+            Text(AppStrings.Favorites.emptyTitle)
                 .font(Theme.headlineFont)
                 .foregroundColor(Theme.textSecondary)
 
-            Text("Swipe right on songs you love\nto add them here")
+            Text(AppStrings.Favorites.emptyMessage)
                 .font(Theme.bodyFont)
                 .foregroundColor(Theme.textTertiary)
                 .multilineTextAlignment(.center)

@@ -22,11 +22,7 @@ final class ChatViewModel: ObservableObject {
     /// The current session mood vector — evolves cumulatively with each chat message.
     private(set) var currentSessionVector: [Double] = Array(repeating: 0.5, count: 9)
 
-    let moodPresets = [
-        "Midnight drive",
-        "Energetic & focused",
-        "Mellow rainy day",
-    ]
+    var moodPresets: [String] { AppStrings.MoodInput.Presets.chat }
 
     // MARK: - Dependencies
 
@@ -49,9 +45,7 @@ final class ChatViewModel: ObservableObject {
     func onAppear() {
         guard messages.isEmpty else { return }
 
-        let greeting = ChatMessage.ai(
-            "Hello! I'm your AI mood curator. Tell me how you're feeling, or describe a vibe you're looking for."
-        )
+        let greeting = ChatMessage.ai(AppStrings.Chat.initialGreeting)
         messages.append(greeting)
     }
 
@@ -79,6 +73,8 @@ final class ChatViewModel: ObservableObject {
     func sendMessage() async {
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isAITyping else { return }
+        // Safety net: never send mood text to Gemini without consent (the UI gate asks first).
+        guard AIConsentManager.shared.isGranted else { return }
 
         // 1. Add user message
         let userMessage = ChatMessage.user(text)
@@ -107,7 +103,7 @@ final class ChatViewModel: ObservableObject {
             messages.removeAll { $0.id == loadingMessage.id }
 
             // 6. Try to get song recommendations using the new vector
-            statusText = "Curating a temporary playlist for this vibe..."
+            statusText = AppStrings.Chat.curatingStatus
 
             var suggestedSongs: [Song] = []
             do {
@@ -137,12 +133,12 @@ final class ChatViewModel: ObservableObject {
             let errorText: String
             switch error {
             case .authenticationRequired:
-                errorText = "Authentication required. Please make sure you're signed in and try again."
+                errorText = AppStrings.Chat.Errors.authRequired
                 print("❌ Chat auth error: Firebase user may not be signed in or token expired")
             case .networkUnavailable:
-                errorText = "No internet connection. Please check your network and try again."
+                errorText = AppStrings.Chat.Errors.networkUnavailable
             default:
-                errorText = "Something went wrong. Please try again."
+                errorText = AppStrings.Chat.Errors.generic
             }
 
             let errorMessage = ChatMessage.ai(errorText)
@@ -153,9 +149,7 @@ final class ChatViewModel: ObservableObject {
             messages.removeAll { $0.id == loadingMessage.id }
             statusText = nil
 
-            let errorMessage = ChatMessage.ai(
-                "Sorry, I couldn't process that. Please try again."
-            )
+            let errorMessage = ChatMessage.ai(AppStrings.Chat.Errors.unprocessable)
             messages.append(errorMessage)
             print("❌ Chat error: \(error)")
         }

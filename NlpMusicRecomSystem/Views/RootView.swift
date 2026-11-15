@@ -10,6 +10,9 @@ struct RootView: View {
 
     private let errorManager = GlobalErrorManager.shared
 
+    /// Onboarding is shown once, before login. Signed-in users never see it.
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+
     init(container: DIContainer) {
         self.container = container
         _authManager = ObservedObject(wrappedValue: container.authManager)
@@ -18,11 +21,16 @@ struct RootView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            // MARK: - Auth flow
+            // MARK: - Onboarding → Auth flow
             Group {
                 if authManager.isAuthenticated {
                     MainTabView(container: container, authViewModel: authViewModel)
                         .transition(.opacity)
+                } else if !hasCompletedOnboarding {
+                    OnboardingView {
+                        hasCompletedOnboarding = true
+                    }
+                    .transition(.opacity)
                 } else {
                     NavigationStack {
                         LoginView(viewModel: authViewModel)
@@ -31,6 +39,7 @@ struct RootView: View {
                 }
             }
             .animation(.easeInOut(duration: 0.35), value: authManager.isAuthenticated)
+            .animation(.easeInOut(duration: 0.35), value: hasCompletedOnboarding)
             
             // MARK: - Global error banner
             if errorManager.hasError {
@@ -50,12 +59,19 @@ struct RootView: View {
                 authViewModel.errorMessage = nil
             }
         }
+        .onAppear {
+            // Already signed in (e.g. existing users after an update): never show onboarding.
+            if authManager.isAuthenticated { hasCompletedOnboarding = true }
+        }
         .onChange(of: authManager.isAuthenticated) { _, isAuthenticated in
-            // Signed out or account deleted: drop per-user cached data and form state
-            // so the next account starts clean.
-            if !isAuthenticated {
+            if isAuthenticated {
+                hasCompletedOnboarding = true
+            } else {
+                // Signed out or account deleted: drop per-user cached data, form state
+                // and the AI consent, so the next account starts clean.
                 container.recommendationService.clearCache()
                 authViewModel.clearFields()
+                AIConsentManager.shared.reset()
             }
         }
     }

@@ -17,7 +17,7 @@ struct ChatInputBarView: View {
     var body: some View {
         HStack(spacing: 12) {
             TextField("", text: $text,
-                      prompt: Text("Describe your vibe...")
+                      prompt: Text(AppStrings.Chat.inputPlaceholder)
                         .foregroundColor(Theme.textTertiary)
             )
             .font(Theme.bodyFont)

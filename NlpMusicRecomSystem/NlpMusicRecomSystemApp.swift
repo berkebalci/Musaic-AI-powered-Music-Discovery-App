@@ -7,7 +7,6 @@
 
 import SwiftUI
 import FirebaseCore
-import MusicKit
 
 @main
 struct NlpMusicRecomSystemApp: App {
@@ -24,13 +23,10 @@ struct NlpMusicRecomSystemApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // No Apple Music authorization request: the app only uses public catalog
+            // search + 30-second previews, which don't need access to the user's library.
             RootView(container: container)
                 .preferredColorScheme(.dark)
-                .task {
-                    // Request Apple Music access on app launch
-                    let status = await MusicAuthorization.request()
-                    print("Apple Music Authorization Status: \(status)")
-                }
         }
     }
 }

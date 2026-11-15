@@ -11,6 +11,8 @@ struct SwipeCardView: View {
     let isTopCard: Bool
     let onSwipeLeft: () -> Void
     let onSwipeRight: () -> Void
+    /// Optional asset-catalog artwork (used by the onboarding demo card, no network needed).
+    var localArtworkName: String? = nil
 
     @State private var offset: CGSize = .zero
     @State private var isDragging = false
@@ -47,7 +49,14 @@ struct SwipeCardView: View {
 
     private var cardContent: some View {
         VStack(spacing: 16) {
-            if let artworkURL = song.artworkURL {
+            if let localArtworkName {
+                Image(localArtworkName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 260, height: 260)
+                    .cornerRadius(16)
+                    .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
+            } else if let artworkURL = song.artworkURL {
                 AsyncImage(url: artworkURL) { phase in
                     switch phase {
                     case .empty:

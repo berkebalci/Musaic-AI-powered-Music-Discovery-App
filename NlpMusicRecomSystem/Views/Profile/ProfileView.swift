@@ -44,6 +44,12 @@ struct ProfileView: View {
 
                     favoritesSection
 
+                    languageSwitcher
+                        .padding(.horizontal, 24)
+
+                    aiDataSharingToggle
+                        .padding(.horizontal, 24)
+
                     signOutButton
                         .padding(.horizontal, 24)
                         .padding(.top, 12)
@@ -71,25 +77,25 @@ struct ProfileView: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: audioPlayer.currentSong != nil)
         // No-op unless favorites were never loaded or a like was synced since.
         .task { await favoritesViewModel.loadFavoritesIfNeeded() }
-        .alert("Sign Out", isPresented: $showSignOutAlert) {
-            Button("Cancel", role: .cancel) {}
-            Button("Sign Out", role: .destructive) {
+        .alert(AppStrings.Profile.signOut, isPresented: $showSignOutAlert) {
+            Button(AppStrings.Profile.cancel, role: .cancel) {}
+            Button(AppStrings.Profile.signOut, role: .destructive) {
                 audioPlayer.stop()
                 authViewModel.signOut()
             }
         } message: {
-            Text("Are you sure you want to sign out?")
+            Text(AppStrings.Profile.signOutConfirmation)
         }
         .sheet(isPresented: $showDeleteAccountSheet) {
             deleteAccountSheet
                 .presentationDetents([.height(310)])
                 .presentationDragIndicator(.visible)
         }
-        .alert("Hata", isPresented: Binding(
+        .alert(AppStrings.Common.error, isPresented: Binding(
             get: { authViewModel.errorMessage != nil },
             set: { if !$0 { authViewModel.errorMessage = nil } }
         )) {
-            Button("Tamam", role: .cancel) {}
+            Button(AppStrings.Common.ok, role: .cancel) {}
         } message: {
             if let error = authViewModel.errorMessage {
                 Text(error)
@@ -103,7 +109,7 @@ struct ProfileView: View {
         if let name = user?.displayName, !name.trimmingCharacters(in: .whitespaces).isEmpty {
             return name
         }
-        return "Your Profile"
+        return AppStrings.Profile.defaultDisplayName
     }
 
     private var profileHeader: some View {
@@ -150,14 +156,14 @@ struct ProfileView: View {
             RecommendedSectionView(
                 songs: favoritesViewModel.favorites,
                 audioPlayer: audioPlayer,
-                title: "Your Favorites",
+                title: AppStrings.Profile.favoritesSectionTitle,
                 limit: 20
             )
         } else if favoritesViewModel.isLoading {
             VStack(spacing: 12) {
                 ProgressView()
                     .tint(Theme.primary)
-                Text("Loading favorites...")
+                Text(AppStrings.Favorites.loading)
                     .font(Theme.captionFont)
                     .foregroundColor(Theme.textSecondary)
             }
@@ -168,16 +174,110 @@ struct ProfileView: View {
                 Image(systemName: "heart.slash")
                     .font(.system(size: 28))
                     .foregroundColor(Theme.textTertiary)
-                Text("No favorites yet")
+                Text(AppStrings.Profile.noFavorites)
                     .font(Theme.bodyFont)
                     .foregroundColor(Theme.textSecondary)
-                Text("Like songs in Discovery to see them here")
+                Text(AppStrings.Profile.likeSongsHint)
                     .font(Theme.captionFont)
                     .foregroundColor(Theme.textTertiary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 24)
         }
+    }
+
+    // MARK: - Language
+
+    /// ENG / TR switch. Strings re-render instantly (see `LanguageManager`), no restart or sign-out needed.
+    private var languageSwitcher: some View {
+        let manager = LanguageManager.shared
+        return HStack(spacing: 12) {
+            Image(systemName: "globe")
+                .foregroundColor(Theme.textSecondary)
+            Text(AppStrings.Profile.language)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(Theme.textPrimary)
+
+            Spacer()
+
+            HStack(spacing: 4) {
+                ForEach(AppLanguage.allCases) { lang in
+                    let isSelected = manager.language == lang
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            manager.language = lang
+                        }
+                    } label: {
+                        Text(lang.shortLabel)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(isSelected ? .white : Theme.textSecondary)
+                            .frame(width: 48, height: 32)
+                            .background(
+                                Capsule().fill(isSelected ? Theme.primary : Color.clear)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(3)
+            .background(Capsule().fill(Theme.secondaryBg))
+            .overlay(Capsule().stroke(Theme.cardBorder, lineWidth: 1))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                .fill(Theme.cardSurface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                        .stroke(Theme.cardBorder, lineWidth: 1)
+                )
+        )
+    }
+
+    // MARK: - AI Data Sharing
+
+    /// KVKK / App Store 5.1.2(i): lets the user withdraw (or give) Gemini consent at any time.
+    /// When off, chat / mood messages are blocked before reaching the server.
+    private var aiDataSharingToggle: some View {
+        let consent = AIConsentManager.shared
+        // Read here (inside body) so the view re-renders when the consent changes.
+        let isGranted = consent.isGranted
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "sparkles")
+                .foregroundColor(Theme.textSecondary)
+                .padding(.top, 2)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(AppStrings.AIConsent.toggleTitle)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(Theme.textPrimary)
+                Text(AppStrings.AIConsent.toggleDescription)
+                    .font(Theme.captionFont)
+                    .foregroundColor(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            Toggle("", isOn: Binding(
+                get: { isGranted },
+                set: { consent.setGranted($0) }
+            ))
+            .labelsHidden()
+            .tint(Theme.primary)
+            .accessibilityLabel(AppStrings.AIConsent.toggleTitle)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                .fill(Theme.cardSurface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.cornerRadius)
+                        .stroke(Theme.cardBorder, lineWidth: 1)
+                )
+        )
     }
 
     // MARK: - Sign Out
@@ -188,7 +288,7 @@ struct ProfileView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "rectangle.portrait.and.arrow.right")
-                Text("Sign Out")
+                Text(AppStrings.Profile.signOut)
                     .font(.system(size: 16, weight: .semibold))
             }
             .foregroundColor(Color(hex: "#FF6B6B"))
@@ -209,13 +309,24 @@ struct ProfileView: View {
     // MARK: - Legal Links
 
     private var legalLinks: some View {
-        HStack(spacing: 8) {
-            Link("Gizlilik Politikası", destination: AppLinks.privacyPolicy)
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Link(AppStrings.Profile.privacyPolicy, destination: AppLinks.privacyPolicy)
 
-            Text("•")
-                .foregroundColor(Theme.textTertiary)
+                Text("•")
+                    .foregroundColor(Theme.textTertiary)
 
-            Link("Kullanım Koşulları", destination: AppLinks.termsOfUse)
+                Link(AppStrings.Profile.termsOfUse, destination: AppLinks.termsOfUse)
+            }
+
+            HStack(spacing: 8) {
+                Link(AppStrings.Profile.contactAndSupport, destination: AppLinks.contactAndSupport)
+
+                Text("•")
+                    .foregroundColor(Theme.textTertiary)
+
+                Link(AppStrings.Profile.kvkk, destination: AppLinks.kvkk)
+            }
         }
         .font(Theme.captionFont)
         .foregroundColor(Theme.textSecondary)
@@ -227,7 +338,7 @@ struct ProfileView: View {
         Button {
             showDeleteAccountSheet = true
         } label: {
-            Text("Hesabı Sil")
+            Text(AppStrings.Profile.deleteAccount)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundColor(Color(hex: "#FF6B6B").opacity(0.8))
                 .frame(maxWidth: .infinity)
@@ -248,11 +359,11 @@ struct ProfileView: View {
                     .padding(.top, 16)
 
                 VStack(spacing: 8) {
-                    Text("Hesabı Kalıcı Olarak Sil")
+                    Text(AppStrings.Profile.deleteAccountPermanentTitle)
                         .font(Theme.headlineFont)
                         .foregroundColor(Theme.textPrimary)
 
-                    Text("Hesabınızı ve tüm verilerinizi kalıcı olarak silmek için kimliğinizi doğrulayın. Bu işlem geri alınamaz.")
+                    Text(AppStrings.Profile.deleteAccountWarning)
                         .font(Theme.bodyFont)
                         .foregroundColor(Theme.textSecondary)
                         .multilineTextAlignment(.center)
@@ -271,7 +382,7 @@ struct ProfileView: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius))
                 .padding(.horizontal, 24)
 
-                Button("Vazgeç") {
+                Button(AppStrings.Profile.cancel) {
                     showDeleteAccountSheet = false
                 }
                 .font(.system(size: 15, weight: .medium))

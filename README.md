@@ -1,4 +1,4 @@
-# Musaic — AI-Powered Music Discovery App
+# Reesona — AI-Powered Music Discovery App
 
 > **An iOS native application that analyzes your mood through natural language and recommends music that matches how you feel — powered by NLP, a custom PyTorch recommendation engine, and Apple Music.**
 
@@ -6,9 +6,9 @@
 
 ## 📱 Overview
 
-Musaic bridges the gap between how you **feel** and what you **hear**. Instead of relying on past listening history, Musaic interprets what you write — in Turkish or English — and translates your emotional state into a personalized music feed in real time.
+Reesona bridges the gap between how you **feel** and what you **hear**. Instead of relying on past listening history, Reesona interprets what you write — in Turkish or English — and translates your emotional state into a personalized music feed in real time.
 
-**Example:** A user types *"I feel like driving at night"* — Musaic detects the mood, maps it to a 9-dimensional audio feature vector, and surfaces tracks with matching energy, acousticness, and tempo.
+**Example:** A user types *"I feel like driving at night"* — Reesona detects the mood, maps it to a 9-dimensional audio feature vector, and surfaces tracks with matching energy, acousticness, and tempo.
 
 <br/>
 

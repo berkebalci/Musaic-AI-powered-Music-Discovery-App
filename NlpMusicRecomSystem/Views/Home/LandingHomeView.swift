@@ -80,7 +80,7 @@ struct LandingHomeView: View {
     // MARK: - Navigation Header
 
     private var navigationHeader: some View {
-        Text("Musaic")
+        Text(AppStrings.Landing.appName)
             .font(.system(size: 32, weight: .bold))
             .foregroundColor(Theme.textPrimary)
             .frame(maxWidth: .infinity, alignment: .center)
@@ -91,13 +91,13 @@ struct LandingHomeView: View {
 
     private var heroSection: some View {
         VStack(spacing: 12) {
-            Text("AI-Powered Music\nSanctuary")
+            Text(AppStrings.Landing.heroHeadline)
                 .font(.system(size: 20, weight: .bold))
                 .foregroundColor(Theme.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
 
-            Text("Discover new sounds curated specifically\nfor your mood and taste by advanced\nartificial intelligence.")
+            Text(AppStrings.Landing.heroSubheadline)
                 .font(Theme.subheadlineFont)
                 .foregroundColor(Theme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -119,7 +119,7 @@ struct LandingHomeView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "play.fill")
                         .font(.system(size: 14, weight: .semibold))
-                    Text("Start Discovery")
+                    Text(AppStrings.Landing.startDiscovery)
                         .font(.system(size: 17, weight: .semibold))
                 }
                 .foregroundColor(.white)
@@ -141,7 +141,7 @@ struct LandingHomeView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "bubble.left.and.bubble.right.fill")
                         .font(.system(size: 14, weight: .semibold))
-                    Text("Chat with AI")
+                    Text(AppStrings.Landing.chatWithAI)
                         .font(.system(size: 17, weight: .semibold))
                 }
                 .foregroundColor(Theme.primary)
@@ -168,7 +168,7 @@ struct LandingHomeView: View {
                 .tint(Theme.primary)
                 .scaleEffect(1.1)
 
-            Text("Loading recommendations...")
+            Text(AppStrings.Landing.loadingRecommendations)
                 .font(Theme.captionFont)
                 .foregroundColor(Theme.textSecondary)
         }

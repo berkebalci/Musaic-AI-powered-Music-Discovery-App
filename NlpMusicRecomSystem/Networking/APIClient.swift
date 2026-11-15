@@ -24,22 +24,22 @@ enum APIError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .networkUnavailable:
-            return "İnternet bağlantısı bulunamadı."
+            return AppStrings.Errors.noInternet
         case .authenticationRequired:
-            return "Oturum süreniz doldu, lütfen tekrar giriş yapın."
+            return AppStrings.Errors.sessionExpired
         case .tooManyRequests(let seconds):
             if let seconds = seconds {
-                return "Çok fazla istek yapıldı. Lütfen \(seconds) saniye sonra tekrar deneyin."
+                return AppStrings.Errors.tooManyRequestsCountdown(seconds: seconds)
             }
-            return "Çok fazla istek yapıldı. Lütfen biraz bekleyip tekrar deneyin."
+            return AppStrings.Errors.tooManyRequestsGeneral
         case .httpError(let statusCode, _):
-            return "Sunucu hatası oluştu (Kod: \(statusCode))."
+            return AppStrings.Errors.serverError(code: statusCode)
         case .decodingFailed:
-            return "Gelen veri işlenirken hata oluştu."
+            return AppStrings.Errors.decodingFailed
         case .invalidResponse, .unknown:
-            return "Beklenmeyen bir hata oluştu."
+            return AppStrings.Errors.unexpected
         case .autherizationFailed:
-            return "Autherization has failed while sending request to Firebase Provider "
+            return AppStrings.Errors.firebaseAuthFailed
         }
     }
 }

@@ -31,13 +31,7 @@ final class DiscoveryViewModel: ObservableObject {
     }
     var visibleCards: [Song] { Array(cards.prefix(3)) }
 
-    let moodPresets = [
-        "Midnight drive",
-        "Energetic & focused",
-        "Mellow rainy day",
-        "Sunday chill vibes",
-        "Feeling sad today",
-    ]
+    var moodPresets: [String] { AppStrings.MoodInput.Presets.all }
 
     // MARK: - Dependencies
 
@@ -85,6 +79,8 @@ final class DiscoveryViewModel: ObservableObject {
     @MainActor
     func analyzeMoodAndFetchSongs() async {
         guard !moodText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        // Safety net: never send mood text to Gemini without consent (the UI gate asks first).
+        guard AIConsentManager.shared.isGranted else { return }
 
         state = .loading
 

@@ -26,11 +26,11 @@ final class GlobalErrorManager {
     var displayMessage: String {
         if let seconds = remainingSeconds {
             return seconds > 0
-                ? "Çok fazla istek yapıldı. Lütfen \(seconds) saniye sonra tekrar deneyin."
-                : "Tekrar deneyebilirsiniz."
+                ? AppStrings.Errors.tooManyRequestsCountdown(seconds: seconds)
+                : AppStrings.Errors.readyToRetry
         }
         if let customMessage { return customMessage }
-        return error?.errorDescription ?? "Bilinmeyen bir hata oluştu."
+        return error?.errorDescription ?? AppStrings.Errors.unexpected
     }
 
     var hasError: Bool { showError && (error != nil || customMessage != nil) }

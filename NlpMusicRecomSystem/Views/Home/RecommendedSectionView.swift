@@ -12,7 +12,7 @@ struct RecommendedSectionView: View {
 
     let songs: [Song]
     @ObservedObject var audioPlayer: AudioPlayerViewModel
-    var title: String = "Recommended for You"
+    var title: String = AppStrings.Landing.recommendedForYou
     var limit: Int = 10
 
     var body: some View {

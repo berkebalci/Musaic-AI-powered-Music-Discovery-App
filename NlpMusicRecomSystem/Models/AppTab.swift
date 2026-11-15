@@ -16,11 +16,11 @@ enum AppTab: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "Home"
-        case .chat: return "Chat"
-        case .discovery: return "Discovery"
-        case .yourMusic: return "Library"
-        case .profile: return "Profile"
+        case .home: return AppStrings.Tabs.home
+        case .chat: return AppStrings.Tabs.chat
+        case .discovery: return AppStrings.Tabs.discovery
+        case .yourMusic: return AppStrings.Tabs.library
+        case .profile: return AppStrings.Tabs.profile
         }
     }
 

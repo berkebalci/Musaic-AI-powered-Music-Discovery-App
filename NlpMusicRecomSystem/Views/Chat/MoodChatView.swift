@@ -12,6 +12,7 @@ struct MoodChatView: View {
     @ObservedObject var viewModel: ChatViewModel
     @ObservedObject var audioPlayer: AudioPlayerViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var consentGate = AIConsentGate()
 
     var body: some View {
         ZStack {
@@ -80,14 +81,16 @@ struct MoodChatView: View {
                     text: $viewModel.inputText,
                     isDisabled: viewModel.isAITyping,
                     onSend: {
-                        Task { await viewModel.sendMessage() }
+                        consentGate.run {
+                            Task { await viewModel.sendMessage() }
+                        }
                     }
                 )
                 .padding(.horizontal, 16)
                 .padding(.bottom, 4)
 
                 // AI disclaimer notice
-                Text("Kullanılan yapay zeka modeli hata yapabilir.")
+                Text(AppStrings.Chat.aiDisclaimer)
                     .font(.system(size: 11, weight: .regular))
                     .foregroundColor(Theme.textTertiary)
                     .multilineTextAlignment(.center)
@@ -115,11 +118,12 @@ struct MoodChatView: View {
             }
 
             ToolbarItem(placement: .principal) {
-                Text("Mood Chat")
+                Text(AppStrings.Chat.title)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(Theme.textPrimary)
             }
         }
+        .aiConsentAlerts($consentGate)
         
     }
 
@@ -148,7 +152,9 @@ struct MoodChatView: View {
         HStack(spacing: 8) {
             ForEach(viewModel.moodPresets, id: \.self) { preset in
                 MoodChipView(title: preset) {
-                    viewModel.selectPreset(preset)
+                    consentGate.run {
+                        viewModel.selectPreset(preset)
+                    }
                 }
             }
         }

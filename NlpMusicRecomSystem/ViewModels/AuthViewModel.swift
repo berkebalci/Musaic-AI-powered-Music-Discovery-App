@@ -49,7 +49,7 @@ final class AuthViewModel: ObservableObject {
     func handlewithSignInWithAppleCompletition(result: Result<ASAuthorization,Error>) {
         switch result {
         case .failure:
-            errorMessage = "Failed to sign in with Apple4"
+            errorMessage = AppStrings.Auth.Validation.appleSignInFailed
             isLoading = false
         case .success(let authorization):
             Task {
@@ -59,7 +59,7 @@ final class AuthViewModel: ObservableObject {
                     print("Apple ile giriş başarılı")
                     
                 } catch {
-                    self.errorMessage = "Giriş başarısız: \(error.localizedDescription)"
+                    self.errorMessage = AppStrings.Auth.Validation.loginFailed(error.localizedDescription)
                 }
             }
         }
@@ -73,7 +73,7 @@ final class AuthViewModel: ObservableObject {
 
         switch result {
         case .failure(let error):
-            self.errorMessage = "Apple doğrulaması başarısız: \(error.localizedDescription)"
+            self.errorMessage = AppStrings.Auth.Validation.appleVerificationFailed(error.localizedDescription)
             self.isLoading = false
 
         case .success(let authorization):
@@ -86,7 +86,7 @@ final class AuthViewModel: ObservableObject {
                     self.errorMessage = nil
                 } catch {
                     print("❌ Hesap silme başarısız: \(error)")
-                    self.errorMessage = "Hesap silme başarısız: \(error.localizedDescription)"
+                    self.errorMessage = AppStrings.Auth.Validation.deleteAccountFailed(error.localizedDescription)
                 }
             }
         }
@@ -121,20 +121,20 @@ final class AuthViewModel: ObservableObject {
 
     private func validate(mode: Mode) -> Bool {
         guard !email.trimmingCharacters(in: .whitespaces).isEmpty else {
-            errorMessage = "Please enter your email address."
+            errorMessage = AppStrings.Auth.Validation.enterEmail
             return false
         }
         guard email.contains("@") else {
-            errorMessage = "Please enter a valid email address."
+            errorMessage = AppStrings.Auth.Validation.invalidEmailFormat
             return false
         }
         guard password.count >= 6 else {
-            errorMessage = "Password must be at least 6 characters."
+            errorMessage = AppStrings.Auth.Validation.passwordTooShort
             return false
         }
         if mode == .signUp {
             guard password == confirmPassword else {
-                errorMessage = "Passwords do not match."
+                errorMessage = AppStrings.Auth.Validation.passwordsDoNotMatch
                 return false
             }
         }
@@ -146,12 +146,12 @@ final class AuthViewModel: ObservableObject {
     private func friendlyMessage(for error: Error) -> String {
         let nsError = error as NSError
         switch nsError.code {
-        case 17004: return "Invalid email or password."
-        case 17007: return "An account already exists with this email."
-        case 17008: return "The email address is badly formatted."
-        case 17009: return "Incorrect password. Please try again."
-        case 17011: return "No account found with this email."
-        case 17020: return "Network error. Please check your connection."
+        case 17004: return AppStrings.Auth.Validation.invalidCredentials
+        case 17007: return AppStrings.Auth.Validation.accountAlreadyExists
+        case 17008: return AppStrings.Auth.Validation.badlyFormattedEmail
+        case 17009: return AppStrings.Auth.Validation.incorrectPassword
+        case 17011: return AppStrings.Auth.Validation.userNotFound
+        case 17020: return AppStrings.Auth.Validation.networkError
         default:    return error.localizedDescription
         }
     }

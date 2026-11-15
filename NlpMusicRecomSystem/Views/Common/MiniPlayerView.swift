@@ -47,7 +47,7 @@ struct MiniPlayerView: View {
                             AlbumArtPlaceholder(songId: song.id, size: 48, cornerRadius: 8)}
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Show now playing")
+                    .accessibilityLabel(AppStrings.Common.showNowPlayingAccessibility)
 
                     // Song info
                     VStack(alignment: .leading, spacing: 2) {

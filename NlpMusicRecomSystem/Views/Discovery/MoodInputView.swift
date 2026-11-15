@@ -9,6 +9,15 @@ struct MoodInputView: View {
 
     @ObservedObject var viewModel: DiscoveryViewModel
     @FocusState private var isTextFieldFocused: Bool
+    @State private var consentGate = AIConsentGate()
+
+    /// The mood text goes to Gemini only after explicit consent.
+    private func submitMood() {
+        guard !viewModel.moodText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        consentGate.run {
+            Task { await viewModel.analyzeMoodAndFetchSongs() }
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -22,13 +31,13 @@ struct MoodInputView: View {
                     .padding(.bottom, 24)
 
                 // Title
-                Text("Mood Discovery")
+                Text(AppStrings.MoodInput.title)
                     .font(Theme.titleFont)
                     .foregroundColor(Theme.textPrimary)
                     .padding(.bottom, 8)
 
                 // Subtitle
-                Text("AI-curated soundtracks for your emotions")
+                Text(AppStrings.MoodInput.subtitle)
                     .font(Theme.bodyFont)
                     .foregroundColor(Theme.textSecondary)
                     .padding(.bottom, 40)
@@ -47,18 +56,19 @@ struct MoodInputView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
+        .aiConsentAlerts($consentGate)
     }
 
     // MARK: - Mood Input Card
 
     private var moodInputCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("YOUR VIBE")
+            Text(AppStrings.MoodInput.yourVibeBadge)
                 .font(.system(size: 11, weight: .bold))
                 .foregroundColor(Theme.primary)
                 .tracking(1.5)
 
-            Text("How are you feeling?")
+            Text(AppStrings.MoodInput.question)
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundColor(Theme.textPrimary)
 
@@ -68,7 +78,7 @@ struct MoodInputView: View {
             // Text field with send button
             HStack(spacing: 8) {
                 TextField("", text: $viewModel.moodText,
-                          prompt: Text("Type your mood to discover...")
+                          prompt: Text(AppStrings.MoodInput.placeholder)
                             .foregroundColor(Theme.textTertiary)
                 )
                 .font(Theme.bodyFont)
@@ -76,13 +86,13 @@ struct MoodInputView: View {
                 .focused($isTextFieldFocused)
                 .submitLabel(.send)
                 .onSubmit {
-                    Task { await viewModel.analyzeMoodAndFetchSongs() }
+                    submitMood()
                 }
 
                 // Arrow button
                 Button {
                     isTextFieldFocused = false
-                    Task { await viewModel.analyzeMoodAndFetchSongs() }
+                    submitMood()
                 } label: {
                     Image(systemName: "arrow.right")
                         .font(.system(size: 16, weight: .semibold))

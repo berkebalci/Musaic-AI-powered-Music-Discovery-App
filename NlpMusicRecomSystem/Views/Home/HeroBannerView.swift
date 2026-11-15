@@ -12,11 +12,13 @@ struct HeroBannerView: View {
 
     @State private var appear = false
 
-    private let cardData = [
-        ("Home Hero Banner", "The Driftwood Trio", "Whispers of the Hearth"), // Center (index 0)
-        ("hero banner 2", "", "New Music"),       // Right (index 1)
-        ("hero banner 3", "Chill Vibes", "Acoustic")      // Left (index 2)
-    ]
+    private var cardData: [(String, String, String)] {
+        [
+            ("Home Hero Banner", "The Driftwood Trio", "Whispers of the Hearth"), // Center (index 0)
+            ("hero banner 2", "", AppStrings.Landing.bannerNewMusic),             // Right (index 1)
+            ("hero banner 3", AppStrings.Landing.bannerChillVibes, AppStrings.Landing.bannerAcoustic) // Left (index 2)
+        ]
+    }
 
     var body: some View {
         ZStack {

@@ -88,7 +88,7 @@ struct ErrorBanner: View {
                         .foregroundColor(Color(hex: "#FF6B6B"))
                         .padding(6)
                 }
-                .accessibilityLabel("Kapat")
+                .accessibilityLabel(AppStrings.Common.closeAccessibility)
             }
         }
         .padding(.horizontal, 14)

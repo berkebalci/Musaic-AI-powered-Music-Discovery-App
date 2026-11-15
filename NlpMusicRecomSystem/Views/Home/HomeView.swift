@@ -15,14 +15,9 @@ struct HomeView: View {
     @State private var moodText: String = ""
     @State private var showChat: Bool = false
     @FocusState private var isTextFieldFocused: Bool
+    @State private var consentGate = AIConsentGate()
 
-    private let moodPresets = [
-        "Midnight drive",
-        "Energetic & focused",
-        "Mellow rainy day",
-        "Sunday chill vibes",
-        "Feeling sad today",
-    ]
+    private var moodPresets: [String] { AppStrings.MoodInput.Presets.all }
 
     var body: some View {
         NavigationStack {
@@ -40,13 +35,13 @@ struct HomeView: View {
                             .padding(.bottom, 24)
 
                         // Title
-                        Text("Mood Discovery")
+                        Text(AppStrings.MoodInput.title)
                             .font(Theme.titleFont)
                             .foregroundColor(Theme.textPrimary)
                             .padding(.bottom, 8)
 
                         // Subtitle
-                        Text("AI-curated soundtracks for your emotions")
+                        Text(AppStrings.MoodInput.subtitle)
                             .font(Theme.bodyFont)
                             .foregroundColor(Theme.textSecondary)
                             .padding(.bottom, 40)
@@ -70,6 +65,7 @@ struct HomeView: View {
                 MoodChatView(viewModel: chatViewModel, audioPlayer: audioPlayer)
             }
         }
+        .aiConsentAlerts($consentGate)
         .onChange(of: showChat) { _, newValue in
             isChatActive = newValue
         }
@@ -79,12 +75,12 @@ struct HomeView: View {
 
     private var moodInputCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("YOUR VIBE")
+            Text(AppStrings.MoodInput.yourVibeBadge)
                 .font(.system(size: 11, weight: .bold))
                 .foregroundColor(Theme.primary)
                 .tracking(1.5)
 
-            Text("How are you feeling?")
+            Text(AppStrings.MoodInput.question)
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundColor(Theme.textPrimary)
 
@@ -94,7 +90,7 @@ struct HomeView: View {
             // Text field with send button
             HStack(spacing: 8) {
                 TextField("", text: $moodText,
-                          prompt: Text("Type your mood to discover...")
+                          prompt: Text(AppStrings.MoodInput.placeholder)
                             .foregroundColor(Theme.textTertiary)
                 )
                 .font(Theme.bodyFont)
@@ -157,8 +153,11 @@ struct HomeView: View {
         let text = moodText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
 
-        chatViewModel.startWithMood(text)
-        moodText = ""
-        showChat = true
+        // The mood text goes to Gemini only after explicit consent.
+        consentGate.run {
+            chatViewModel.startWithMood(text)
+            moodText = ""
+            showChat = true
+        }
     }
 }

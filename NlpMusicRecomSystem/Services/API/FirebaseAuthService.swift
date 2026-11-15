@@ -52,7 +52,7 @@ final class FirebaseAuthService: AuthServiceProtocol {
     /// Configures the Apple ID request: scopes + a hashed nonce.
     /// The raw nonce is kept here and verified by Firebase in `signInWithApple(authorization:)`.
     func prepareAppleSignInRequest(_ request: ASAuthorizationAppleIDRequest) {
-        request.requestedScopes = [.email, .fullName]
+        request.requestedScopes = [.email,]
         let nonce = randomNonceString()
         currentNonce = nonce
         request.nonce = sha256(nonce)
