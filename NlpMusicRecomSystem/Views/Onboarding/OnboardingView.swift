@@ -125,14 +125,21 @@ struct OnboardingView: View {
 
     // MARK: - Progress Bar
 
+    /// One segment per page. The segment of every page reached so far is filled
+    /// (the fill animates in from the leading edge when the page is reached).
     private var progressBar: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
+        HStack(spacing: 8) {
+            ForEach(0..<pageCount, id: \.self) { index in
                 Capsule()
                     .fill(Theme.tertiaryBg)
-                Capsule()
-                    .fill(Theme.accentGradient)
-                    .frame(width: geo.size.width * CGFloat(currentPage + 1) / CGFloat(pageCount))
+                    .overlay(alignment: .leading) {
+                        GeometryReader { geo in
+                            Capsule()
+                                .fill(Theme.accentGradient)
+                                .frame(width: index <= currentPage ? geo.size.width : 0)
+                        }
+                    }
+                    .clipShape(Capsule())
             }
         }
         .frame(height: 6)
@@ -177,7 +184,7 @@ private struct OnboardingPageHeader: View {
 private struct OnboardingMoodPage: View {
 
     /// Add the chat screenshot to Assets.xcassets with this name.
-    static let chatImageName = "onboardingChatPreview"
+    static let chatImageName = "onboardingFoto"
 
     var body: some View {
         VStack(spacing: 24) {

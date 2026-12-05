@@ -37,6 +37,12 @@ struct NowPlayingView: View {
 
                     controls(for: song)
 
+                    VStack(spacing: 10) {
+                        OpenInAppleMusicButton(song: song, style: .full)
+                        AppleMusicAttributionLabel()
+                    }
+                    .padding(.horizontal, 32)
+
                     Spacer(minLength: 0)
                 }
                 .padding(.top, 24)

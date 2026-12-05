@@ -23,7 +23,8 @@ struct CardStackView: View {
                     },
                     onSwipeRight: {
                         Task { await viewModel.swipeRight(on: song) }
-                    }
+                    },
+                    imageOnly: true
                 )
                 .zIndex(Double(viewModel.visibleCards.count - index))
                 .offset(x: CGFloat(index) * 10, y: CGFloat(index) * -6)

@@ -7,9 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F4496F382FCB76CA000C3AF0 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = F4496F372FCB76CA000C3AF0 /* FirebaseFirestore */; };
 		F46749132FCAF4720053F96B /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = F46749122FCAF4720053F96B /* FirebaseAuth */; };
-		F4A162512FC62D9800C3077E /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = F4A162502FC62D9800C3077E /* FirebaseAnalytics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +37,7 @@
 		F4C092D32FACA52F005F2632 /* Exceptions for "NlpMusicRecomSystem" folder in "NlpMusicRecomSystem" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"apple-token/AuthKey_QNA36G2F5S.p8",
 				Info.plist,
 			);
 			target = F4A6EE652F863C3300F434A1 /* NlpMusicRecomSystem */;
@@ -71,9 +70,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F4A162512FC62D9800C3077E /* FirebaseAnalytics in Frameworks */,
 				F46749132FCAF4720053F96B /* FirebaseAuth in Frameworks */,
-				F4496F382FCB76CA000C3AF0 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,9 +139,7 @@
 			);
 			name = NlpMusicRecomSystem;
 			packageProductDependencies = (
-				F4A162502FC62D9800C3077E /* FirebaseAnalytics */,
 				F46749122FCAF4720053F96B /* FirebaseAuth */,
-				F4496F372FCB76CA000C3AF0 /* FirebaseFirestore */,
 			);
 			productName = NlpMusicRecomSystem;
 			productReference = F4A6EE662F863C3300F434A1 /* NlpMusicRecomSystem.app */;
@@ -224,6 +219,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				tr,
 				Base,
 			);
 			mainGroup = F4A6EE5D2F863C3300F434A1;
@@ -441,13 +437,15 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NlpMusicRecomSystem/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Musaic;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Musaic uygulamasında şarkıları aramak ve dinleyebilmek için Apple Music erişimine ihtiyaç duyulmaktadır.";
+				INFOPLIST_KEY_CFBundleDisplayName = Reesona;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Reesona needs access to Apple Music to search for songs and let you listen to previews.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -483,13 +481,15 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NlpMusicRecomSystem/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Musaic;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Musaic uygulamasında şarkıları aramak ve dinleyebilmek için Apple Music erişimine ihtiyaç duyulmaktadır.";
+				INFOPLIST_KEY_CFBundleDisplayName = Reesona;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Reesona needs access to Apple Music to search for songs and let you listen to previews.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -645,20 +645,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		F4496F372FCB76CA000C3AF0 /* FirebaseFirestore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F4A1624F2FC62D9800C3077E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseFirestore;
-		};
 		F46749122FCAF4720053F96B /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F4A1624F2FC62D9800C3077E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
-		};
-		F4A162502FC62D9800C3077E /* FirebaseAnalytics */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F4A1624F2FC62D9800C3077E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseAnalytics;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

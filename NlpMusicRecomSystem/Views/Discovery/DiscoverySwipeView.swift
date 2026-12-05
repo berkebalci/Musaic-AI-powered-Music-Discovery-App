@@ -39,7 +39,19 @@ struct DiscoverySwipeView: View {
                 .padding(.horizontal, 60)
 
             Spacer()
-                .frame(height: 24)
+                .frame(height: 12)
+
+            // Apple Music link + attribution (required when previews are provided)
+            if let song = viewModel.currentSong {
+                VStack(spacing: 6) {
+                    OpenInAppleMusicButton(song: song, style: .full)
+                    AppleMusicAttributionLabel()
+                }
+                .padding(.horizontal, 32)
+            }
+
+            Spacer()
+                .frame(height: 12)
 
             // Action buttons
             if let song = viewModel.currentSong {

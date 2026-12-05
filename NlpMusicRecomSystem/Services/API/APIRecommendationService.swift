@@ -32,10 +32,11 @@ final class APIRecommendationService: RecommendationServiceProtocol {
     /// The NLP processing happens entirely on the server side.
     func getRecommendations(for moodText: String) async throws -> RecommendationResult {
         // 1. /api/chat endpoint'ine gidip NLP sonucunu (vektörü) alıyoruz
+#if DEBUG
         print("\n==============================================")
         print("🎵 [1. AŞAMA] /api/chat isteği başlatılıyor...")
         print("   - Hedef URL: \(APIEnvironment.chatURL)")
-        print("   - Gönderilen Metin: '\(moodText)'")
+#endif
         
         let chatRequest = ChatRequestDTO(message: moodText)
         let chatResponse = try await apiClient.post(
@@ -44,15 +45,16 @@ final class APIRecommendationService: RecommendationServiceProtocol {
             responseType: ChatResponseDTO.self
         )
         
+#if DEBUG
         print("🟢 [1. AŞAMA BAŞARILI] HTTP 200 OK")
-        print("   - Botun Cevabı: '\(chatResponse.reply)'")
-        print("   - Alınan Vektör (\(chatResponse.vector.count) boyut): \(chatResponse.vector)")
+        print("   - Alınan Vektör Boyutu: \(chatResponse.vector.count)")
         print("==============================================\n")
 
         // 2. Aldığımız vektörle /api/recommend endpoint'ine gidip şarkıları çekiyoruz
         print("\n==============================================")
         print("🎵 [2. AŞAMA] /api/recommend isteği başlatılıyor...")
         print("   - Hedef URL: \(APIEnvironment.recommendURL)")
+#endif
         
         let recommendRequest = RecommendRequestDTO(
             moodVector: chatResponse.vector,
@@ -64,6 +66,7 @@ final class APIRecommendationService: RecommendationServiceProtocol {
             responseType: RecommendResponseDTO.self
         )
         
+#if DEBUG
         print("🟢 [2. AŞAMA BAŞARILI] HTTP 200 OK")
         print("   - Dönen Şarkı Sayısı: \(recommendResponse.feed.count)")
         print("   - Şarkı Listesi:")
@@ -75,6 +78,7 @@ final class APIRecommendationService: RecommendationServiceProtocol {
             print("     [\(index + 1)] \(name) - \(artist) (Skor: \(score))")
         }
         print("==============================================\n")
+#endif
 
         let initialSongs = recommendResponse.feed.enumerated().map { index, song in
             song.toDomain(fallbackIndex: index)
@@ -115,7 +119,9 @@ final class APIRecommendationService: RecommendationServiceProtocol {
     private func fetchAppleMusicData(for songs: [Song]) async -> [Song] {
         var enrichedSongs = songs
         
+#if DEBUG
         print("\n🎵 [3. AŞAMA] Apple Music API'den metadata çekiliyor...")
+#endif
         
         await withTaskGroup(of: (Int, MusicKit.Song?).self) { group in
             for index in 0..<songs.count {
@@ -129,6 +135,7 @@ final class APIRecommendationService: RecommendationServiceProtocol {
             for await (index, amSong) in group {
                 if let amSong = amSong {
                     enrichedSongs[index].appleMusicId = amSong.id.rawValue
+                    enrichedSongs[index].appleMusicURL = amSong.url
                     enrichedSongs[index].title = amSong.title
                     enrichedSongs[index].artistName = amSong.artistName
                     if let duration = amSong.duration {
@@ -144,11 +151,13 @@ final class APIRecommendationService: RecommendationServiceProtocol {
             }
         }
         
+#if DEBUG
         if Task.isCancelled {
             print("ℹ️ [3. AŞAMA] İstek iptal edildi (ekrandan çıkıldı veya sekme değişti).")
         } else {
             print("🟢 [3. AŞAMA BAŞARILI] Tüm şarkılar Apple Music metadatası ile güncellendi.")
         }
+#endif
         return enrichedSongs
     }
 }

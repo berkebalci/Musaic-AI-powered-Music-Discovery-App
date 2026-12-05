@@ -67,16 +67,25 @@ struct MainTabView: View {
                         audioPlayer: audioPlayerViewModel
                     )
                 case .chat:
-                    HomeView(
-                        chatViewModel: chatViewModel,
-                        audioPlayer: audioPlayerViewModel,
-                        isChatActive: $isChatActive
-                    )
+                    // Chat and swipe both send data to Gemini: locked until the user consents.
+                    if AIConsentManager.shared.isGranted {
+                        HomeView(
+                            chatViewModel: chatViewModel,
+                            audioPlayer: audioPlayerViewModel,
+                            isChatActive: $isChatActive
+                        )
+                    } else {
+                        AIConsentRequiredView()
+                    }
                 case .discovery:
-                    DiscoveryContainerView(
-                        viewModel: discoveryViewModel,
-                        audioPlayer: audioPlayerViewModel
-                    )
+                    if AIConsentManager.shared.isGranted {
+                        DiscoveryContainerView(
+                            viewModel: discoveryViewModel,
+                            audioPlayer: audioPlayerViewModel
+                        )
+                    } else {
+                        AIConsentRequiredView()
+                    }
                 case .yourMusic:
                     FavoritesView(
                         viewModel: favoritesViewModel,

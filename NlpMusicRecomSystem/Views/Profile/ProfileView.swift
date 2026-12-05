@@ -76,12 +76,18 @@ struct ProfileView: View {
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: audioPlayer.currentSong != nil)
         // No-op unless favorites were never loaded or a like was synced since.
+        .task {
+            // Toggle's initial value comes from the server (no-op once synced this session).
+            await AIConsentManager.shared.bootstrapIfNeeded()
+        }
         .task { await favoritesViewModel.loadFavoritesIfNeeded() }
         .alert(AppStrings.Profile.signOut, isPresented: $showSignOutAlert) {
             Button(AppStrings.Profile.cancel, role: .cancel) {}
             Button(AppStrings.Profile.signOut, role: .destructive) {
                 audioPlayer.stop()
-                authViewModel.signOut()
+                Task {
+                    await authViewModel.signOut()
+                }
             }
         } message: {
             Text(AppStrings.Profile.signOutConfirmation)
@@ -266,6 +272,7 @@ struct ProfileView: View {
             ))
             .labelsHidden()
             .tint(Theme.primary)
+            .disabled(authViewModel.isSigningOut || authViewModel.isDeletingAccount)
             .accessibilityLabel(AppStrings.AIConsent.toggleTitle)
         }
         .padding(.horizontal, 16)
@@ -287,7 +294,12 @@ struct ProfileView: View {
             showSignOutAlert = true
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "rectangle.portrait.and.arrow.right")
+                if authViewModel.isSigningOut {
+                    ProgressView()
+                        .tint(Color(hex: "#FF6B6B"))
+                } else {
+                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                }
                 Text(AppStrings.Profile.signOut)
                     .font(.system(size: 16, weight: .semibold))
             }
@@ -303,6 +315,7 @@ struct ProfileView: View {
                     )
             )
         }
+        .disabled(authViewModel.isSigningOut || authViewModel.isDeletingAccount)
         .buttonStyle(ScaleButtonStyle())
     }
 
@@ -310,6 +323,10 @@ struct ProfileView: View {
 
     private var legalLinks: some View {
         VStack(spacing: 8) {
+            AppleMusicAttributionLabel()
+                .padding(.horizontal, 24)
+                .padding(.bottom, 4)
+
             HStack(spacing: 8) {
                 Link(AppStrings.Profile.privacyPolicy, destination: AppLinks.privacyPolicy)
 
@@ -344,6 +361,7 @@ struct ProfileView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
         }
+        .disabled(authViewModel.isSigningOut || authViewModel.isDeletingAccount)
         .buttonStyle(ScaleButtonStyle())
     }
 

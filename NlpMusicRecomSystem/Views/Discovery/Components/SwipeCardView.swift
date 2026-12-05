@@ -13,6 +13,8 @@ struct SwipeCardView: View {
     let onSwipeRight: () -> Void
     /// Optional asset-catalog artwork (used by the onboarding demo card, no network needed).
     var localArtworkName: String? = nil
+    /// When true the card shows only the artwork (no grey container, no title/artist text).
+    var imageOnly: Bool = false
 
     @State private var offset: CGSize = .zero
     @State private var isDragging = false
@@ -47,7 +49,43 @@ struct SwipeCardView: View {
 
     // MARK: - Card Content
 
+    @ViewBuilder
     private var cardContent: some View {
+        if imageOnly {
+            imageOnlyContent
+        } else {
+            containerContent
+        }
+    }
+
+    /// Artwork (from `song.imageUrl`) only — no container background, border or text.
+    private var imageOnlyContent: some View {
+        Group {
+            if let artworkURL = song.artworkURL {
+                AsyncImage(url: artworkURL) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    case .empty:
+                        ProgressView()
+                    case .failure:
+                        AlbumArtPlaceholder(songId: song.id, size: 300, cornerRadius: 0)
+                    @unknown default:
+                        AlbumArtPlaceholder(songId: song.id, size: 300, cornerRadius: 0)
+                    }
+                }
+            } else {
+                AlbumArtPlaceholder(songId: song.id, size: 300, cornerRadius: 0)
+            }
+        }
+        .frame(width: 330, height: 330)
+        .clipShape(RoundedRectangle(cornerRadius: Theme.cardCornerRadius))
+        .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
+    }
+
+    private var containerContent: some View {
         VStack(spacing: 16) {
             if let localArtworkName {
                 Image(localArtworkName)
@@ -141,7 +179,7 @@ struct SwipeCardView: View {
                     .padding(.leading, 40)
             }
         }
-        .frame(width: 300, height: 400)
+        .frame(width: 300, height: imageOnly ? 300 : 400)
     }
 
     // MARK: - Drag Gesture

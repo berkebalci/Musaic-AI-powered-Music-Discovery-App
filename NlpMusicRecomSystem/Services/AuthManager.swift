@@ -25,13 +25,20 @@ final class AuthManager: ObservableObject {
     // MARK: - Private
 
     private let authService: any AuthServiceProtocol
+    private let consentManager: AIConsentManager
     private var authStateCancellable: AnyCancellable?
 
     // MARK: - Init
 
-    init(authService: any AuthServiceProtocol) {
+    init(
+        authService: any AuthServiceProtocol,
+        consentManager: AIConsentManager = .shared
+    ) {
         self.authService = authService
-        self.currentUser = authService.fetchCurrentUser()
+        self.consentManager = consentManager
+        let initialUser = authService.fetchCurrentUser()
+        self.currentUser = initialUser
+        consentManager.setActiveUser(uid: initialUser?.uid)
 
         authStateCancellable = authService.observeAuthState { [weak self] user in
             Task { @MainActor in
@@ -50,8 +57,11 @@ final class AuthManager: ObservableObject {
         try await authService.signUp(email: email, password: password)
     }
 
-    func signOut() {
+    func signOut() async {
+        // Flush any pending consent decision (e.g. revocation) while the Firebase ID token is still valid.
+        await consentManager.flushPendingSync()
         try? authService.signOut()
+        clearNetworkCaches()
         update(nil)
     }
 
@@ -67,14 +77,24 @@ final class AuthManager: ObservableObject {
     /// Deletes the account and explicitly clears the local session,
     /// guaranteeing that RootView immediately flips to the login screen.
     func deleteAccount(authorization: ASAuthorization) async throws {
+        let deletedUid = currentUser?.uid
+        consentManager.cancelPendingSync()
         do {
             try await authService.deleteAccount(authorization: authorization)
         } catch {
             if authService.fetchCurrentUser() == nil {
+                if let deletedUid {
+                    consentManager.clearPersistedData(for: deletedUid)
+                }
+                clearNetworkCaches()
                 update(nil)
             }
             throw error
         }
+        if let deletedUid {
+            consentManager.clearPersistedData(for: deletedUid)
+        }
+        clearNetworkCaches()
         update(nil)
     }
 
@@ -88,6 +108,16 @@ final class AuthManager: ObservableObject {
 
     private func update(_ user: AuthUser?) {
         guard currentUser != user else { return }
+        // Sync the consent manager to the new UID before publishing `currentUser`
+        // so newly rendered views read the right account's consent status immediately.
+        if currentUser?.uid != user?.uid {
+            consentManager.setActiveUser(uid: user?.uid)
+        }
         currentUser = user
+    }
+
+    private func clearNetworkCaches() {
+        URLCache.shared.removeAllCachedResponses()
+        APIClient.resetDefaultSession()
     }
 }

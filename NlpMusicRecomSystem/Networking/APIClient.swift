@@ -53,6 +53,12 @@ protocol APIClientProtocol {
         responseType: Response.Type
     ) async throws -> Response
 
+    func put<Request: Encodable, Response: Decodable & Sendable>(
+        url: URL,
+        body: Request,
+        responseType: Response.Type
+    ) async throws -> Response
+
     func get<Response: Decodable & Sendable>(
         url: URL,
         responseType: Response.Type
@@ -68,6 +74,25 @@ protocol APIClientProtocol {
 
 final class APIClient: APIClientProtocol {
 
+    /// Shared ephemeral session configured with no response cache, cookies, or credential storage.
+    static let defaultSession: URLSession = makeEphemeralSession()
+
+    /// Creates an ephemeral `URLSession` that never persists responses to `Cache.db` on disk.
+    static func makeEphemeralSession() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCredentialStorage = nil
+        return URLSession(configuration: configuration)
+    }
+
+    /// Resets in-memory session state and closes idle connections (e.g. on sign out / account deletion).
+    static func resetDefaultSession() {
+        defaultSession.reset {}
+    }
+
     private let session: URLSession
     private let decoder: JSONDecoder
     private let encoder: JSONEncoder
@@ -77,7 +102,7 @@ final class APIClient: APIClientProtocol {
     private let authTokenProvider: (() async throws -> String)?
 
     init(
-        session: URLSession = .shared,
+        session: URLSession = APIClient.defaultSession,
         authTokenProvider: (() async throws -> String)? = nil
     ) {
         self.session = session
@@ -97,15 +122,27 @@ final class APIClient: APIClientProtocol {
         body: Request,
         responseType: Response.Type
     ) async throws -> Response {
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
+        var request = makeRequest(url: url, method: "POST", timeout: 30)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try encoder.encode(body)
 
-        // Timeout configuration
-        request.timeoutInterval = 30
-
         // Attach auth token if provider is available
+        try await attachAuthToken(to: &request)
+
+        return try await perform(request, responseType: responseType)
+    }
+
+    // MARK: - PUT
+
+    func put<Request: Encodable, Response: Decodable & Sendable>(
+        url: URL,
+        body: Request,
+        responseType: Response.Type
+    ) async throws -> Response {
+        var request = makeRequest(url: url, method: "PUT", timeout: 15)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try encoder.encode(body)
+
         try await attachAuthToken(to: &request)
 
         return try await perform(request, responseType: responseType)
@@ -117,9 +154,7 @@ final class APIClient: APIClientProtocol {
         url: URL,
         responseType: Response.Type
     ) async throws -> Response {
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.timeoutInterval = 15
+        var request = makeRequest(url: url, method: "GET", timeout: 15)
 
         // Attach auth token if provider is available
         try await attachAuthToken(to: &request)
@@ -133,9 +168,7 @@ final class APIClient: APIClientProtocol {
         url: URL,
         responseType: Response.Type
     ) async throws -> Response {
-        var request = URLRequest(url: url)
-        request.httpMethod = "DELETE"
-        request.timeoutInterval = 15
+        var request = makeRequest(url: url, method: "DELETE", timeout: 15)
 
         // Attach auth token if provider is available
         try await attachAuthToken(to: &request)
@@ -143,18 +176,30 @@ final class APIClient: APIClientProtocol {
         return try await perform(request, responseType: responseType)
     }
 
+    private func makeRequest(url: URL, method: String, timeout: TimeInterval) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.timeoutInterval = timeout
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        return request
+    }
+
     // MARK: - Auth Token
 
     private func attachAuthToken(to request: inout URLRequest) async throws {
         guard let provider = authTokenProvider else {
+#if DEBUG
             print("⚠️ [APIClient] No auth token provider configured")
+#endif
             return
         }
         do {
             let token = try await provider()
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         } catch {
+#if DEBUG
             print("❌ [APIClient] Failed to get auth token: \(error)")
+#endif
             throw error
         }
     }
@@ -171,6 +216,10 @@ final class APIClient: APIClientProtocol {
             
             do {
                 (data, urlResponse) = try await session.data(for: request)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch let error as URLError where error.code == .cancelled {
+                throw error
             } catch let error as URLError where error.code == .notConnectedToInternet {
                 throw APIError.networkUnavailable
             } catch {
@@ -183,10 +232,12 @@ final class APIClient: APIClientProtocol {
             
             // Handle 401/403 as authentication errors
             if httpResponse.statusCode == 401 || httpResponse.statusCode == 403 {
+#if DEBUG
                 let responseBody = String(data: data, encoding: .utf8) ?? "No body"
                 print("❌ [APIClient] Server rejected auth. Status: \(httpResponse.statusCode)")
                 print("❌ [APIClient] Response body: \(responseBody)")
                 print("❌ [APIClient] Request URL was: \(request.url?.absoluteString ?? "Unknown URL")")
+#endif
                 throw APIError.authenticationRequired
             }
             

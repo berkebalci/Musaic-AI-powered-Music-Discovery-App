@@ -97,7 +97,9 @@ final class ChatViewModel: ObservableObject {
 
             // 4. Update session vector with the evolved one from backend
             currentSessionVector = response.vector
-            print("🔄 Session vector updated: \(currentSessionVector.map { String(format: "%.2f", $0) })")
+#if DEBUG
+            print("🔄 Session vector updated (dim: \(currentSessionVector.count))")
+#endif
 
             // 5. Remove loading indicator
             messages.removeAll { $0.id == loadingMessage.id }
@@ -111,12 +113,16 @@ final class ChatViewModel: ObservableObject {
                     for: currentSessionVector,
                     count: 5
                 )
+#if DEBUG
                 print("🎵 Chat returned \(suggestedSongs.count) songs:")
                 for (index, song) in suggestedSongs.enumerated() {
                     print("   [\(index + 1)] \(song.title) - \(song.artistName)")
                 }
+#endif
             } catch {
+#if DEBUG
                 print("⚠️ Could not fetch song recommendations: \(error)")
+#endif
             }
 
             statusText = nil
@@ -134,7 +140,9 @@ final class ChatViewModel: ObservableObject {
             switch error {
             case .authenticationRequired:
                 errorText = AppStrings.Chat.Errors.authRequired
+#if DEBUG
                 print("❌ Chat auth error: Firebase user may not be signed in or token expired")
+#endif
             case .networkUnavailable:
                 errorText = AppStrings.Chat.Errors.networkUnavailable
             default:
@@ -143,7 +151,9 @@ final class ChatViewModel: ObservableObject {
 
             let errorMessage = ChatMessage.ai(errorText)
             messages.append(errorMessage)
+#if DEBUG
             print("❌ Chat error: \(error)")
+#endif
         } catch {
             // Remove loading indicator on error
             messages.removeAll { $0.id == loadingMessage.id }
@@ -151,7 +161,9 @@ final class ChatViewModel: ObservableObject {
 
             let errorMessage = ChatMessage.ai(AppStrings.Chat.Errors.unprocessable)
             messages.append(errorMessage)
+#if DEBUG
             print("❌ Chat error: \(error)")
+#endif
         }
 
         // isAITyping reset is handled by defer above

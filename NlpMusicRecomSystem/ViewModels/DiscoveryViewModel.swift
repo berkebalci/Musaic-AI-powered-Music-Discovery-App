@@ -105,7 +105,9 @@ final class DiscoveryViewModel: ObservableObject {
 
     @MainActor
     func swipeRight(on song: Song) async {
+#if DEBUG
         print("saga kaydirildi, song title: \(song.title)")
+#endif
 
         // Accumulate the liked song with full details
         let likedItem = LikedSongItemDTO(
@@ -145,6 +147,8 @@ final class DiscoveryViewModel: ObservableObject {
     /// Called from DiscoveryLandingView's "Start Discovering" button.
     @MainActor
     func fetchSongsWithDefaultMood() async {
+        // Swipe discovery is an AI feature: never start it without consent (the tab is locked in the UI).
+        guard AIConsentManager.shared.isGranted else { return }
         state = .loading
 
         // Flush any unsent swipes from the previous batch (also refreshes the mood vector)
@@ -200,7 +204,9 @@ final class DiscoveryViewModel: ObservableObject {
     private func submitSwipeSession() async {
         // Only submit if there's something to send
         guard !likedSongs.isEmpty || !dislikedSongIds.isEmpty else {
+#if DEBUG
             print("⚠️ submitSwipeSession çağrıldı ama gönderilecek veri yok")
+#endif
             return
         }
 
@@ -212,10 +218,12 @@ final class DiscoveryViewModel: ObservableObject {
         dislikedSongIds = []
 
         isSubmitting = true
+#if DEBUG
         print("📤 Swipe oturumu gönderiliyor...")
         print("   - Beğenilen: \(sentLiked.count) şarkı")
         print("   - Beğenilmeyen: \(sentDisliked.count) şarkı")
         print("   - Vektör boyutu: \(currentMoodVector.count)")
+#endif
 
         do {
             let newVector = try await feedbackService.submitSwipeSession(
@@ -224,14 +232,18 @@ final class DiscoveryViewModel: ObservableObject {
                 currentMoodVector: currentMoodVector
             )
             currentMoodVector = newVector
-            print("✅ Swipe oturumu başarıyla gönderildi. Yeni vektör: \(newVector)")
+#if DEBUG
+            print("✅ Swipe oturumu başarıyla gönderildi (dim: \(newVector.count))")
+#endif
             // Server-side favorites changed only if this batch contained likes.
             if !sentLiked.isEmpty {
                 onLikedSongsSynced?()
             }
         } catch {
+#if DEBUG
             print("❌ Swipe oturumu gönderilemedi: \(error)")
             print("   Hata detayı: \(error.localizedDescription)")
+#endif
             // Keep the unsent swipes so the next submission retries them.
             likedSongs = sentLiked + likedSongs
             dislikedSongIds = sentDisliked + dislikedSongIds

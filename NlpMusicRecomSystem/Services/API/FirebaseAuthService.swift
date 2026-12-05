@@ -17,12 +17,15 @@ final class FirebaseAuthService: AuthServiceProtocol {
 
     /// Raw nonce of the in-flight Sign in with Apple request (its SHA256 is sent to Apple).
     private var currentNonce: String?
+    private let session: URLSession
 
     // MARK: - Init
 
     /// Stateless with respect to the signed-in user: the session lives in Firebase and
     /// `AuthManager` is the only object that mirrors it for the UI.
-    init() {}
+    init(session: URLSession = APIClient.defaultSession) {
+        self.session = session
+    }
 
     // MARK: - AuthServiceProtocol
     @MainActor
@@ -116,12 +119,16 @@ final class FirebaseAuthService: AuthServiceProtocol {
         let needsReAuth = !lastSignInDate.isWithinPast(5, .minute)
         let needsTokenRevoke = user.providerData.contains { $0.providerID == "apple.com" }
 
+#if DEBUG
         print("🗑️ [deleteAccount] needsReAuth=\(needsReAuth), needsTokenRevoke=\(needsTokenRevoke)")
+#endif
 
         if needsReAuth {
             let credential = try makeAppleCredential(from: authorization)
             try await user.reauthenticate(with: credential)
+#if DEBUG
             print("🗑️ [deleteAccount] 1/4 reauthenticate OK")
+#endif
         }
 
         if needsTokenRevoke {
@@ -131,16 +138,22 @@ final class FirebaseAuthService: AuthServiceProtocol {
                 throw AuthServiceError.missingAuthorizationCode
             }
             try await Auth.auth().revokeToken(withAuthorizationCode: authCode)
+#if DEBUG
             print("🗑️ [deleteAccount] 2/4 Apple token revoke OK")
+#endif
         }
 
         let freshToken = try await user.getIDToken(forcingRefresh: true)
         try await deleteAccountOnServer(idToken: freshToken)
+#if DEBUG
         print("🗑️ [deleteAccount] 3/4 server data deletion OK")
+#endif
 
         do {
             try await user.delete()
+#if DEBUG
             print("🗑️ [deleteAccount] 4/4 Firebase user.delete() OK")
+#endif
             try? Auth.auth().signOut()
         } catch {
             // The Firebase user can already be gone at this point (the backend only deletes Firestore
@@ -150,10 +163,14 @@ final class FirebaseAuthService: AuthServiceProtocol {
             let code = AuthErrorCode(rawValue: (error as NSError).code)
             switch code {
             case .userNotFound, .userTokenExpired, .invalidUserToken, .userDisabled:
+#if DEBUG
                 print("ℹ️ [deleteAccount] 4/4 Firebase user already gone (\(error.localizedDescription)); signing out locally.")
+#endif
                 try? Auth.auth().signOut()
             default:
+#if DEBUG
                 print("❌ Firebase user.delete() failed: \(error)")
+#endif
                 throw error
             }
         }
@@ -166,12 +183,13 @@ final class FirebaseAuthService: AuthServiceProtocol {
         var request = URLRequest(url: APIEnvironment.accountURL)
         request.httpMethod = "DELETE"
         request.timeoutInterval = 30
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("Bearer \(idToken)", forHTTPHeaderField: "Authorization")
 
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await URLSession.shared.data(for: request)
+            (data, response) = try await session.data(for: request)
         } catch let error as URLError where error.code == .notConnectedToInternet {
             throw APIError.networkUnavailable
         } catch {
@@ -212,18 +230,20 @@ final class FirebaseAuthService: AuthServiceProtocol {
         // If currentUser is nil, wait briefly for auth state to sync
         // This handles the race condition where chat navigates before Firebase is ready
         if Auth.auth().currentUser == nil {
+#if DEBUG
             print("⏳ Firebase currentUser nil — waiting for auth state sync...")
+#endif
             try await Task.sleep(nanoseconds: 500_000_000) // 0.5s
         }
 
         guard let user = Auth.auth().currentUser else {
+#if DEBUG
             print("❌ Firebase currentUser is still nil after retry. User may not be signed in.")
+#endif
             throw APIError.authenticationRequired
         }
 
-        let token = try await user.getIDToken()
-        print("🔑 Firebase ID Token alındı (ilk 20 karakter): \(String(token.prefix(20)))...")
-        return token
+        return try await user.getIDToken()
     }
 
     // MARK: - Mapping

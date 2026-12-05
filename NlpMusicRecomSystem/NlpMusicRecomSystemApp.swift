@@ -23,8 +23,8 @@ struct NlpMusicRecomSystemApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // No Apple Music authorization request: the app only uses public catalog
-            // search + 30-second previews, which don't need access to the user's library.
+            // Apple Music access is requested after the AI consent popup (see LandingHomeView),
+            // not at launch.
             RootView(container: container)
                 .preferredColorScheme(.dark)
         }

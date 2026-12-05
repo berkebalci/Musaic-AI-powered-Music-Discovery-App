@@ -44,6 +44,10 @@ final class GlobalErrorManager {
         if (error as? URLError)?.code == .cancelled || error is CancellationError { return }
 
         let apiError: APIError = (error as? APIError) ?? .unknown(error)
+        if case .unknown(let underlying) = apiError,
+           (underlying as? URLError)?.code == .cancelled || underlying is CancellationError {
+            return
+        }
         var message: String? = nil
         var retry: Int? = nil
 

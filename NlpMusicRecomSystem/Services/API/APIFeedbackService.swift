@@ -43,7 +43,9 @@ final class APIFeedbackService: FeedbackServiceProtocol {
             responseType: BatchSwipeResponseDTO.self
         )
 
-        print("✅ Swipe oturumu gönderildi: ")
+#if DEBUG
+        print("✅ Swipe oturumu gönderildi.")
+#endif
         return response.newProfileVector
     }
 }

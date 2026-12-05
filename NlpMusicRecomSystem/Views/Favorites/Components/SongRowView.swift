@@ -57,6 +57,8 @@ struct SongRowView: View {
 
             Spacer()
 
+            OpenInAppleMusicButton(song: song, style: .icon)
+
             // Play button
             Button(action: onPlay) {
                 Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")

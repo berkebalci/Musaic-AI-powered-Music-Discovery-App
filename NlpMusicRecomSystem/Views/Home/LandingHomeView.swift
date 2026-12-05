@@ -7,7 +7,7 @@
 //
 
 import SwiftUI
-
+import MusicKit
 struct LandingHomeView: View {
 
     @Binding var selectedTab: AppTab
@@ -16,6 +16,12 @@ struct LandingHomeView: View {
 
     @State private var recommendedSongs: [Song] = []
     @State private var isLoading = false
+    @State private var showConsentAlert = false
+    /// `false` until consent + Apple Music access are settled. Starts `true` when that already
+    /// happened this session (e.g. coming back to the Home tab), so there is no flicker.
+    @State private var isReady: Bool = AIConsentManager.shared.hasSyncedThisSession
+        && AIConsentManager.shared.status != .notDetermined
+        && MusicAuthorization.currentStatus != .notDetermined
 
     /// Default neutral 9D mood vector for fetching general recommendations.
     private let defaultMoodVector: [Double] = Array(repeating: 0.5, count: 9)
@@ -72,9 +78,51 @@ struct LandingHomeView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: audioPlayer.currentSong != nil)
-        .task {
-            await loadRecommendations()
+        // The screen stays covered (and nothing loads) until the startup gate is done:
+        // 1) AI consent answered, 2) Apple Music access requested.
+        .overlay {
+            if !isReady {
+                ZStack {
+                    Theme.background.ignoresSafeArea()
+                    ProgressView().tint(Theme.primary)
+                }
+                .transition(.opacity)
+            }
         }
+        .animation(.easeInOut(duration: 0.25), value: isReady)
+        .task {
+            // Consent comes first: read it from the server (UserDefaults mirror), and when the
+            // user was never asked, show the popup before anything else happens on this screen.
+            await AIConsentManager.shared.bootstrapIfNeeded()
+            if AIConsentManager.shared.status == .notDetermined {
+                showConsentAlert = true   // the rest of the startup gate continues after the answer
+            } else {
+                await completeStartupGate()
+            }
+        }
+        .alert(AppStrings.AIConsent.promptTitle, isPresented: $showConsentAlert) {
+            Button(AppStrings.AIConsent.notNow, role: .cancel) {
+                AIConsentManager.shared.decline()
+                Task { await completeStartupGate() }
+            }
+            Button(AppStrings.AIConsent.allow) {
+                AIConsentManager.shared.grant()
+                Task { await completeStartupGate() }
+            }
+        } message: {
+            Text(AppStrings.AIConsent.promptMessage)
+        }
+    }
+
+    // MARK: - Startup Gate
+
+    /// Runs after the AI consent was answered: asks for Apple Music access (needed by MusicKit
+    /// catalog search for album art / previews), then reveals the screen and loads recommendations.
+    @MainActor
+    private func completeStartupGate() async {
+        await AppleMusicAccess.requestIfNeeded()
+        isReady = true
+        await loadRecommendations()
     }
 
     // MARK: - Navigation Header
@@ -189,7 +237,9 @@ struct LandingHomeView: View {
         isLoading = true
 
         do {
+#if DEBUG
             print("ana sayfa muzik recommondation istegi atiliyor")
+#endif
             let songs = try await recommendationService.getRecommendations(
                 for: defaultMoodVector,
                 count: 10
@@ -199,7 +249,9 @@ struct LandingHomeView: View {
                 isLoading = false
             }
         } catch {
+#if DEBUG
             print("❌ Failed to load home recommendations: \(error)")
+#endif
             await MainActor.run {
                 isLoading = false
             }

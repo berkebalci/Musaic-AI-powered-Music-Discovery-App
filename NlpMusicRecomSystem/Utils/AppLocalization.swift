@@ -146,6 +146,18 @@ enum AppStrings {
         }
 
         static var toggleTitle: String { L("AI Data Sharing Permission", "Yapay Zekâ Veri Paylaşım İzni") }
+
+        // Shown instead of the Chat / Discovery tabs while consent is not granted.
+        static var lockedTitle: String { L("AI Features Are Locked", "Yapay Zekâ Özellikleri Kapalı") }
+        static var lockedMessage: String {
+            L("Chat and swipe discovery send your mood to Google Gemini for analysis. Without your consent these features can't be used.",
+              "Sohbet ve kaydırarak keşif, ruh halini analiz için Google Gemini'ye gönderir. İznin olmadan bu özellikler kullanılamaz.")
+        }
+        static var lockedAllowButton: String { L("Allow AI Data Sharing", "Yapay Zekâ Veri Paylaşımına İzin Ver") }
+        static var lockedHint: String {
+            L("You can change this anytime in Profile → AI Data Sharing Permission.",
+              "Bunu istediğin zaman Profil → Yapay Zekâ Veri Paylaşım İzni bölümünden değiştirebilirsin.")
+        }
         static var toggleDescription: String {
             L("Allows your mood messages to be sent to Google Gemini for analysis. When off, chat messages are not sent.",
               "Ruh hali mesajlarınızın analiz için Google Gemini'ye gönderilmesine izin verir. Kapalıyken sohbet mesajları gönderilmez.")
@@ -251,6 +263,15 @@ enum AppStrings {
     }
 
     // MARK: Profile
+    // MARK: Apple Music
+    enum AppleMusic {
+        static var openInAppleMusic: String { L("Open in Apple Music", "Apple Music'te Aç") }
+        static var previewAttribution: String {
+            L("30-second previews and metadata provided by Apple Music. Apple Music is a trademark of Apple Inc.",
+              "30 saniyelik önizlemeler ve şarkı bilgileri Apple Music tarafından sağlanır. Apple Music, Apple Inc.'in ticari markasıdır.")
+        }
+    }
+
     enum Profile {
         static var defaultDisplayName: String { L("Your Profile", "Profilin") }
         static var favoritesSectionTitle: String { L("Your Favorites", "Favori Şarkıların") }
@@ -264,6 +285,10 @@ enum AppStrings {
             L("Are you sure you want to sign out?", "Çıkış yapmak istediğinden emin misin?")
         }
         static var deleteAccount: String { L("Delete Account", "Hesabı Sil") }
+        static var deletingAccount: String { L("Deleting your account...", "Hesabın siliniyor...") }
+        static var deletingAccountHint: String {
+            L("Please don't close the app.", "Lütfen uygulamayı kapatma.")
+        }
         static var deleteAccountPermanentTitle: String { L("Delete Account Permanently", "Hesabı Kalıcı Olarak Sil") }
         static var deleteAccountWarning: String {
             L("Verify your identity to permanently delete your account and all your data. This action cannot be undone.",

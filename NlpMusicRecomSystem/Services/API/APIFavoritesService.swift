@@ -24,10 +24,11 @@ final class APIFavoritesService: FavoritesServiceProtocol {
             url: APIEnvironment.favoritesURL,
             responseType: FavoritesResponseDTO.self
         )
-        let a = response.favorites.map { $0.toDomain() }
-        print("burasi favori servis class'i")
-        print(a)
-        return a
+        let favorites = response.favorites.map { $0.toDomain() }
+#if DEBUG
+        print("🟢 [APIFavoritesService] Fetched \(favorites.count) favorites")
+#endif
+        return favorites
     }
 
     /// `POST /api/favorites` — body has the same shape as one liked song of `/api/swipe`.

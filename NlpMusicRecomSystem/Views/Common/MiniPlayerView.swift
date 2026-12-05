@@ -66,6 +66,8 @@ struct MiniPlayerView: View {
 
                     // Playback controls
                     HStack(spacing: 16) {
+                        OpenInAppleMusicButton(song: song, style: .icon)
+
                         FavoriteButton(song: song, size: 16)
 
                         /*

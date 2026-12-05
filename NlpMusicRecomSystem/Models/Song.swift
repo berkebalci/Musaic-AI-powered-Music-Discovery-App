@@ -32,6 +32,8 @@ struct Song: Identifiable, Equatable {
     var durationInMillis: Int?
     /// 30-second preview URL from Apple Music.
     var previewURL: URL?
+    /// Apple Music web/app link for the song (`MusicKit.Song.url`).
+    var appleMusicURL: URL?
     
     /// Formatted duration string (e.g., "3:23").
     var durationString: String? {

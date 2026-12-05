@@ -17,6 +17,10 @@ final class AuthViewModel: ObservableObject {
     @Published var password: String = ""
     @Published var confirmPassword: String = ""
     @Published var isLoading: Bool = false
+    @Published var isSigningOut: Bool = false
+    /// `true` from the moment the user re-authenticates with Apple until the account is fully deleted
+    /// (token revoke, server data, Firebase). RootView shows a blocking progress overlay meanwhile.
+    @Published var isDeletingAccount: Bool = false
     @Published var errorMessage: String? = nil
 
     // MARK: - Private
@@ -56,7 +60,9 @@ final class AuthViewModel: ObservableObject {
                 do {
                     // Nonce doğrulama, Firebase girişi ve isim kaydı serviste yapılır
                     try await authManager.signInWithApple(authorization: authorization)
+#if DEBUG
                     print("Apple ile giriş başarılı")
+#endif
                     
                 } catch {
                     self.errorMessage = AppStrings.Auth.Validation.loginFailed(error.localizedDescription)
@@ -77,15 +83,21 @@ final class AuthViewModel: ObservableObject {
             self.isLoading = false
 
         case .success(let authorization):
+            isDeletingAccount = true
             Task {
-                defer { self.isLoading = false }
+                defer {
+                    self.isLoading = false
+                    self.isDeletingAccount = false
+                }
                 do {
                     // Reauth, token revoke, server data and Firebase deletion happen in the service;
                     // AuthManager then clears the session, which makes RootView show the login screen.
                     try await authManager.deleteAccount(authorization: authorization)
                     self.errorMessage = nil
                 } catch {
+#if DEBUG
                     print("❌ Hesap silme başarısız: \(error)")
+#endif
                     self.errorMessage = AppStrings.Auth.Validation.deleteAccountFailed(error.localizedDescription)
                 }
             }
@@ -104,8 +116,11 @@ final class AuthViewModel: ObservableObject {
         isLoading = false
     }
 
-    func signOut() {
-        authManager.signOut()
+    func signOut() async {
+        guard !isSigningOut else { return }
+        isSigningOut = true
+        defer { isSigningOut = false }
+        await authManager.signOut()
     }
 
     func clearFields() {

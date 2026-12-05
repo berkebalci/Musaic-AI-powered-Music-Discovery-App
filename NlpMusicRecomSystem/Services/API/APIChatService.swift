@@ -24,7 +24,9 @@ final class APIChatService: ChatServiceProtocol {
             currentSessionVector: sessionVector
         )
 
-        print("💬 /api/chat isteği başlatıldı. Mesaj: '\(message)'")
+#if DEBUG
+        print("💬 /api/chat isteği başlatıldı.")
+#endif
 
         let response = try await apiClient.post(
             url: APIEnvironment.chatURL,
@@ -32,8 +34,9 @@ final class APIChatService: ChatServiceProtocol {
             responseType: ChatResponseDTO.self
         )
 
-        print("✅ /api/chat başarılı! Sunucu cevabı: \(response.reply)")
-        print("Vektör uzunluğu: \(response.vector.count)")
+#if DEBUG
+        print("✅ /api/chat başarılı! Vektör uzunluğu: \(response.vector.count)")
+#endif
 
         return response
     }

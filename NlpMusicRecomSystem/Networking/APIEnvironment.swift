@@ -66,6 +66,11 @@ enum APIEnvironment {
         favoritesURL.appendingPathComponent(String(songId))
     }
 
+    /// GET /api/consent (read)  ·  PUT /api/consent (write) — Gemini AI data-sharing consent
+    static var consentURL: URL {
+        baseURL.appendingPathComponent("api/consent")
+    }
+
     /// DELETE /api/account
     static var accountURL: URL {
         baseURL.appendingPathComponent("api/account")

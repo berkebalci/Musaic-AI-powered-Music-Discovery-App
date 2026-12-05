@@ -14,19 +14,22 @@ final class DIContainer {
     /// Single owner of auth state, shared by every screen.
     let authManager: AuthManager
     let chatService: any ChatServiceProtocol
+    let consentService: any ConsentServiceProtocol
 
     init(
         recommendationService: any RecommendationServiceProtocol,
         favoritesService: any FavoritesServiceProtocol,
         feedbackService: any FeedbackServiceProtocol,
         authManager: AuthManager,
-        chatService: any ChatServiceProtocol
+        chatService: any ChatServiceProtocol,
+        consentService: any ConsentServiceProtocol
     ) {
         self.recommendationService = recommendationService
         self.favoritesService = favoritesService
         self.feedbackService = feedbackService
         self.authManager = authManager
         self.chatService = chatService
+        self.consentService = consentService
     }
 
     /// Creates a container with all mock services for UI development.
@@ -36,7 +39,8 @@ final class DIContainer {
             favoritesService: MockFavoritesService(),
             feedbackService: MockFeedbackService(),
             authManager: AuthManager(authService: FirebaseAuthService()),
-            chatService: MockChatService()
+            chatService: MockChatService(),
+            consentService: MockConsentService()
         )
     }
 
@@ -57,7 +61,8 @@ final class DIContainer {
             favoritesService: APIFavoritesService(apiClient: apiClient),
             feedbackService: APIFeedbackService(apiClient: apiClient),
             authManager: AuthManager(authService: authService),
-            chatService: APIChatService(apiClient: apiClient)
+            chatService: APIChatService(apiClient: apiClient),
+            consentService: APIConsentService(apiClient: apiClient)
         )
     }
 }

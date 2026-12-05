@@ -49,7 +49,9 @@ final class AudioPlayerViewModel: ObservableObject {
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
         } catch {
+#if DEBUG
             print("⚠️ AudioSession configuration error: \(error)")
+#endif
         }
     }
 
@@ -70,13 +72,17 @@ final class AudioPlayerViewModel: ObservableObject {
         duration = 30.0
 
         guard let previewURL = song.previewURL else {
+#if DEBUG
             print("⚠️ No preview URL for \"\(song.title)\" – falling back to simulation")
+#endif
             isPlaying = true
             startSimulation()
             return
         }
 
+#if DEBUG
         print("▶️ Playing preview: \(previewURL.absoluteString)")
+#endif
 
         let playerItem = AVPlayerItem(url: previewURL)
         player = AVPlayer(playerItem: playerItem)
@@ -109,7 +115,9 @@ final class AudioPlayerViewModel: ObservableObject {
 
     @MainActor
     func stop() {
+#if DEBUG
         print("stop metodu calisti")
+#endif
         player?.pause()
         removeObservers()
         player = nil

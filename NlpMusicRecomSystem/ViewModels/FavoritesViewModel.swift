@@ -98,7 +98,9 @@ final class FavoritesViewModel: ObservableObject {
                 favorites = favorites.map { enrichedById[$0.id] ?? $0 }
             }
         } catch {
+#if DEBUG
             print("[FavoritesVM] Error loading favorites: \(error)")
+#endif
             // Let the next appearance retry.
             needsReload = true
         }
@@ -127,7 +129,9 @@ final class FavoritesViewModel: ObservableObject {
             do {
                 try await favoritesService.removeFavorite(songId: song.id)
             } catch {
+#if DEBUG
                 print("[FavoritesVM] Error removing favorite: \(error)")
+#endif
                 favorites.insert(removed, at: min(index, favorites.count))
             }
         } else {
@@ -135,7 +139,9 @@ final class FavoritesViewModel: ObservableObject {
             do {
                 try await favoritesService.addFavorite(song)
             } catch {
+#if DEBUG
                 print("[FavoritesVM] Error adding favorite: \(error)")
+#endif
                 favorites.removeAll { $0.id == song.id }
             }
         }
@@ -167,7 +173,9 @@ final class FavoritesViewModel: ObservableObject {
     private func enrichWithAppleMusicData(songs: [Song]) async -> [Song] {
         var enrichedSongs = songs
 
+#if DEBUG
         print("\n🎵 [Favorites] Apple Music API'den metadata çekiliyor...")
+#endif
 
         await withTaskGroup(of: (Int, MusicKit.Song?).self) { group in
             for index in 0..<songs.count {
@@ -184,6 +192,7 @@ final class FavoritesViewModel: ObservableObject {
             for await (index, amSong) in group {
                 if let amSong = amSong {
                     enrichedSongs[index].appleMusicId = amSong.id.rawValue
+                    enrichedSongs[index].appleMusicURL = amSong.url
                     enrichedSongs[index].title = amSong.title
                     enrichedSongs[index].artistName = amSong.artistName
                     if let duration = amSong.duration {
@@ -199,9 +208,11 @@ final class FavoritesViewModel: ObservableObject {
             }
         }
 
+#if DEBUG
         let previewCount = enrichedSongs.filter { $0.previewURL != nil }.count
         print("🟢 [Favorites] Apple Music enrichment complete.")
         print("   - 🎧 Preview URL bulunan: \(previewCount)/\(enrichedSongs.count)")
+#endif
         return enrichedSongs
     }
 
@@ -213,6 +224,7 @@ final class FavoritesViewModel: ObservableObject {
 
         var enriched = song
         enriched.appleMusicId = amSong.id.rawValue
+        enriched.appleMusicURL = amSong.url
         enriched.title = amSong.title
         enriched.artistName = amSong.artistName
         if let duration = amSong.duration {
