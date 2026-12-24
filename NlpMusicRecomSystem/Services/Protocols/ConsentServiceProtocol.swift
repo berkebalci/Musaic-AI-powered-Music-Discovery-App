@@ -15,6 +15,8 @@ struct ConsentState: Equatable {
     let isSet: Bool
     /// ISO8601 timestamp of the last change (`nil` when `isSet` is `false`).
     let updatedAt: String?
+    /// Version of the disclosure text the decision was made on (see `AIConsentDisclosure`).
+    var version: Int = AIConsentDisclosure.currentVersion
 }
 
 protocol ConsentServiceProtocol {

@@ -24,15 +24,16 @@ final class APIConsentService: ConsentServiceProtocol {
         return ConsentState(
             granted: response.granted,
             isSet: response.isSet,
-            updatedAt: response.updatedAt
+            updatedAt: response.updatedAt,
+            version: response.version ?? 1
         )
     }
 
-    /// `PUT /api/consent` with `{"granted": true|false}` (rate limit: 20/minute).
+    /// `PUT /api/consent` with `{"granted": true|false, "version": n}` (rate limit: 20/minute).
     func updateConsent(granted: Bool) async throws {
         _ = try await apiClient.put(
             url: APIEnvironment.consentURL,
-            body: ConsentRequestDTO(granted: granted),
+            body: ConsentRequestDTO(granted: granted, version: AIConsentDisclosure.currentVersion),
             responseType: ConsentUpdateResponseDTO.self
         )
     }

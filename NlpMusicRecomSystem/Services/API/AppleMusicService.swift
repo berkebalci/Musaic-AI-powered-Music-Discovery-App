@@ -40,11 +40,18 @@ final class AppleMusicService: AppleMusicServiceProtocol {
             .replacingOccurrences(of: "/", with: " ")
         let searchTerm = "\(title) \(sanitizedArtist)".trimmingCharacters(in: .whitespaces)
         var request = MusicCatalogSearchRequest(term: searchTerm, types: [MusicKit.Song.self])
-        request.limit = 1
+        request.limit = 5
         
         do {
             let response = try await request.response()
-            return response.songs.first
+            guard let best = response.songs.first else { return nil }
+            guard best.contentRating == .explicit else { return best }
+            // Never use an explicit recording: take the clean version of the same track, or nothing.
+            return response.songs.first {
+                $0.contentRating != .explicit
+                    && $0.title.caseInsensitiveCompare(best.title) == .orderedSame
+                    && $0.artistName.caseInsensitiveCompare(best.artistName) == .orderedSame
+            }
         } catch {
             // If the task was cancelled (e.g., user navigated away or view dismissed), don't log as an error
             if Task.isCancelled || (error as? URLError)?.code == .cancelled {

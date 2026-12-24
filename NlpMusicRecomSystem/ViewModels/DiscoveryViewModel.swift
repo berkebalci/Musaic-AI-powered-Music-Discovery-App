@@ -147,8 +147,6 @@ final class DiscoveryViewModel: ObservableObject {
     /// Called from DiscoveryLandingView's "Start Discovering" button.
     @MainActor
     func fetchSongsWithDefaultMood() async {
-        // Swipe discovery is an AI feature: never start it without consent (the tab is locked in the UI).
-        guard AIConsentManager.shared.isGranted else { return }
         state = .loading
 
         // Flush any unsent swipes from the previous batch (also refreshes the mood vector)

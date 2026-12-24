@@ -19,6 +19,7 @@ struct ProfileView: View {
     @ObservedObject var favoritesViewModel: FavoritesViewModel
     @ObservedObject var audioPlayer: AudioPlayerViewModel
     @State private var showSignOutAlert = false
+    @State private var showAIConsentSheet = false
     @State private var showDeleteAccountSheet = false
     private var user: AuthUser? { authManager.currentUser }
     init(
@@ -81,6 +82,15 @@ struct ProfileView: View {
             await AIConsentManager.shared.bootstrapIfNeeded()
         }
         .task { await favoritesViewModel.loadFavoritesIfNeeded() }
+        .sheet(isPresented: $showAIConsentSheet) {
+            AIConsentView(
+                onAllow: {
+                    AIConsentManager.shared.grant()
+                    showAIConsentSheet = false
+                },
+                onDecline: { showAIConsentSheet = false }
+            )
+        }
         .alert(AppStrings.Profile.signOut, isPresented: $showSignOutAlert) {
             Button(AppStrings.Profile.cancel, role: .cancel) {}
             Button(AppStrings.Profile.signOut, role: .destructive) {
@@ -268,7 +278,10 @@ struct ProfileView: View {
 
             Toggle("", isOn: Binding(
                 get: { isGranted },
-                set: { consent.setGranted($0) }
+                set: { isOn in
+                    // Turning it on goes through the full disclosure; turning it off is immediate.
+                    if isOn { showAIConsentSheet = true } else { consent.setGranted(false) }
+                }
             ))
             .labelsHidden()
             .tint(Theme.primary)

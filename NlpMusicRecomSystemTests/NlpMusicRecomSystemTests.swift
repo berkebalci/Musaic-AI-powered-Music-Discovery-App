@@ -333,4 +333,53 @@ struct NlpMusicRecomSystemTests {
         await consentManager.bootstrapIfNeeded()
         #expect(consentManager.status == .notDetermined)
     }
+
+    // MARK: - Consent disclosure version
+
+    @Test
+    @MainActor
+    func permissionGivenToOlderDisclosureIsAskedAgainButRefusalIsKept() async throws {
+        let (defaults, suiteName) = makeIsolatedDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        defaults.set(AIConsentStatus.granted.rawValue, forKey: "ai.geminiConsentStatus.old-grant")
+        defaults.set(AIConsentStatus.revoked.rawValue, forKey: "ai.geminiConsentStatus.old-refusal")
+
+        let consentService = ControllableConsentService(
+            serverState: ConsentState(granted: true, isSet: true, updatedAt: nil, version: 1)
+        )
+        let consentManager = AIConsentManager(userDefaults: defaults)
+        consentManager.configure(service: consentService)
+
+        consentManager.setActiveUser(uid: "old-grant")
+        await consentManager.bootstrapIfNeeded()
+        #expect(consentManager.status == .notDetermined)
+        #expect(consentService.updateLog.isEmpty)
+
+        // Allowing the current text is stored and uploaded.
+        consentManager.grant()
+        await consentManager.flushPendingSync()
+        #expect(consentManager.status == .granted)
+        #expect(consentService.serverState.version == AIConsentDisclosure.currentVersion)
+
+        consentService.serverState = ConsentState(granted: false, isSet: true, updatedAt: nil, version: 1)
+        consentManager.setActiveUser(uid: "old-refusal")
+        #expect(consentManager.status == .revoked)
+        await consentManager.bootstrapIfNeeded()
+        #expect(consentManager.status == .revoked)
+    }
+
+    // MARK: - Content filter
+
+    @Test
+    @MainActor
+    func chatResponseDecodesWithAndWithoutFilteredFlag() throws {
+        let decoder = JSONDecoder()
+        let old = try decoder.decode(ChatResponseDTO.self, from: Data(#"{"reply":"a","vector":[0.5]}"#.utf8))
+        #expect(old.filtered == nil)
+        let new = try decoder.decode(
+            ChatResponseDTO.self,
+            from: Data(#"{"reply":"a","vector":[0.5],"filtered":true}"#.utf8)
+        )
+        #expect(new.filtered == true)
+    }
 }

@@ -10,7 +10,7 @@
 //    so the Profile toggle and every gate stay in sync. It also mirrors the decision
 //    to the server (`GET/PUT /api/consent`) so it survives a new device / reinstall.
 //  - `AIConsentGate` + `.aiConsentAlerts(_:)` wrap any "send to AI" action:
-//    granted → runs it, not asked yet → shows the consent alert first,
+//    granted → runs it, not asked yet → shows the consent screen (`AIConsentView`) first,
 //    revoked → blocks it and tells the user where to turn it back on.
 //
 
@@ -27,6 +27,16 @@ enum AIConsentStatus: String {
     case revoked
 }
 
+// MARK: - Disclosure version
+
+enum AIConsentDisclosure {
+    /// Version of the text the user agrees to in `AIConsentView`.
+    /// 1: one-line alert. 2: full screen naming the data, the recipient (Google LLC) and the purpose.
+    /// 3: adds that Google may use messages to improve its products and that people may read them
+    /// (free Gemini API tier).
+    nonisolated static let currentVersion = 3
+}
+
 // MARK: - Manager
 
 @MainActor
@@ -38,6 +48,11 @@ final class AIConsentManager {
     private static let legacyNeedsSyncKey = "ai.geminiConsentNeedsSync"
 
     private static func storageKey(for uid: String) -> String {
+        "ai.geminiConsentStatus.v\(AIConsentDisclosure.currentVersion).\(uid)"
+    }
+
+    /// Decisions made on the version 1 text.
+    private static func outdatedStorageKey(for uid: String) -> String {
         "ai.geminiConsentStatus.\(uid)"
     }
 
@@ -101,6 +116,7 @@ final class AIConsentManager {
         }
 
         migrateLegacyConsentIfNeeded(to: uid)
+        migrateOutdatedConsentIfNeeded(for: uid)
         let saved = userDefaults.string(forKey: Self.storageKey(for: uid))
         status = saved.flatMap(AIConsentStatus.init(rawValue:)) ?? .notDetermined
     }
@@ -145,7 +161,11 @@ final class AIConsentManager {
                 return
             }
 
-            if remote.isSet {
+            // Permission given to an older disclosure text doesn't count: the user is asked again.
+            // A refusal is always respected.
+            let isOutdatedGrant = remote.granted && remote.version < AIConsentDisclosure.currentVersion
+
+            if remote.isSet, !isOutdatedGrant {
                 status = remote.granted ? .granted : .revoked
                 hasSyncedThisSession = true
             } else if status != .notDetermined {
@@ -220,6 +240,7 @@ final class AIConsentManager {
     /// Permanently removes persisted consent data for a deleted account.
     func clearPersistedData(for uid: String) {
         userDefaults.removeObject(forKey: Self.storageKey(for: uid))
+        userDefaults.removeObject(forKey: Self.outdatedStorageKey(for: uid))
         userDefaults.removeObject(forKey: Self.needsSyncKey(for: uid))
         userDefaults.removeObject(forKey: Self.legacyStorageKey)
         userDefaults.removeObject(forKey: Self.legacyNeedsSyncKey)
@@ -314,7 +335,7 @@ final class AIConsentManager {
     }
 
     private func migrateLegacyConsentIfNeeded(to uid: String) {
-        let perUserKey = Self.storageKey(for: uid)
+        let perUserKey = Self.outdatedStorageKey(for: uid)
         if userDefaults.string(forKey: perUserKey) == nil,
            let legacyRaw = userDefaults.string(forKey: Self.legacyStorageKey) {
             let legacyStatus = AIConsentStatus(rawValue: legacyRaw) ?? .notDetermined
@@ -326,6 +347,20 @@ final class AIConsentManager {
         }
         userDefaults.removeObject(forKey: Self.legacyStorageKey)
         userDefaults.removeObject(forKey: Self.legacyNeedsSyncKey)
+    }
+
+    /// Carries an earlier refusal over to the current disclosure version, but drops an earlier permission.
+    private func migrateOutdatedConsentIfNeeded(for uid: String) {
+        let outdatedKey = Self.outdatedStorageKey(for: uid)
+        guard let outdated = userDefaults.string(forKey: outdatedKey) else { return }
+        if userDefaults.string(forKey: Self.storageKey(for: uid)) == nil {
+            if outdated == AIConsentStatus.revoked.rawValue {
+                userDefaults.set(outdated, forKey: Self.storageKey(for: uid))
+            } else {
+                userDefaults.removeObject(forKey: Self.needsSyncKey(for: uid))
+            }
+        }
+        userDefaults.removeObject(forKey: outdatedKey)
     }
 }
 
@@ -352,6 +387,11 @@ struct AIConsentGate {
 
     fileprivate mutating func allow() {
         AIConsentManager.shared.grant()
+        showConsentPrompt = false
+    }
+
+    /// Runs the waiting send once the consent screen is gone (it may push a new screen).
+    fileprivate mutating func consentScreenDismissed() {
         let action = pendingAction
         pendingAction = nil
         action?()
@@ -360,6 +400,7 @@ struct AIConsentGate {
     /// "Not Now" only cancels this send; the user is asked again on the next one.
     fileprivate mutating func decline() {
         pendingAction = nil
+        showConsentPrompt = false
     }
 }
 
@@ -370,11 +411,8 @@ private struct AIConsentAlertsModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(AppStrings.AIConsent.promptTitle, isPresented: $gate.showConsentPrompt) {
-                Button(AppStrings.AIConsent.notNow, role: .cancel) { gate.decline() }
-                Button(AppStrings.AIConsent.allow) { gate.allow() }
-            } message: {
-                Text(AppStrings.AIConsent.promptMessage)
+            .sheet(isPresented: $gate.showConsentPrompt, onDismiss: { gate.consentScreenDismissed() }) {
+                AIConsentView(onAllow: { gate.allow() }, onDecline: { gate.decline() })
             }
             .alert(AppStrings.AIConsent.disabledTitle, isPresented: $gate.showDisabledNotice) {
                 Button(AppStrings.Common.ok, role: .cancel) {}
@@ -385,7 +423,7 @@ private struct AIConsentAlertsModifier: ViewModifier {
 }
 
 extension View {
-    /// Attaches the consent / "sharing is off" alerts driven by `gate`.
+    /// Attaches the consent screen / "sharing is off" alert driven by `gate`.
     func aiConsentAlerts(_ gate: Binding<AIConsentGate>) -> some View {
         modifier(AIConsentAlertsModifier(gate: gate))
     }

@@ -16,7 +16,7 @@ struct LandingHomeView: View {
 
     @State private var recommendedSongs: [Song] = []
     @State private var isLoading = false
-    @State private var showConsentAlert = false
+    @State private var showConsentSheet = false
     /// `false` until consent + Apple Music access are settled. Starts `true` when that already
     /// happened this session (e.g. coming back to the Home tab), so there is no flicker.
     @State private var isReady: Bool = AIConsentManager.shared.hasSyncedThisSession
@@ -95,22 +95,25 @@ struct LandingHomeView: View {
             // user was never asked, show the popup before anything else happens on this screen.
             await AIConsentManager.shared.bootstrapIfNeeded()
             if AIConsentManager.shared.status == .notDetermined {
-                showConsentAlert = true   // the rest of the startup gate continues after the answer
+                showConsentSheet = true   // the rest of the startup gate continues after the answer
             } else {
                 await completeStartupGate()
             }
         }
-        .alert(AppStrings.AIConsent.promptTitle, isPresented: $showConsentAlert) {
-            Button(AppStrings.AIConsent.notNow, role: .cancel) {
-                AIConsentManager.shared.decline()
-                Task { await completeStartupGate() }
-            }
-            Button(AppStrings.AIConsent.allow) {
-                AIConsentManager.shared.grant()
-                Task { await completeStartupGate() }
-            }
-        } message: {
-            Text(AppStrings.AIConsent.promptMessage)
+        // `onDismiss`: the Apple Music system prompt must wait until the sheet is gone.
+        .sheet(isPresented: $showConsentSheet, onDismiss: {
+            Task { await completeStartupGate() }
+        }) {
+            AIConsentView(
+                onAllow: {
+                    AIConsentManager.shared.grant()
+                    showConsentSheet = false
+                },
+                onDecline: {
+                    AIConsentManager.shared.decline()
+                    showConsentSheet = false
+                }
+            )
         }
     }
 

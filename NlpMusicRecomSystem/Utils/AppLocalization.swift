@@ -131,11 +131,42 @@ enum AppStrings {
 
     // MARK: AI data sharing consent (KVKK m.5/1, m.9 · App Store 5.1.2(i))
     enum AIConsent {
-        static var promptTitle: String { L("AI Data Sharing", "Yapay Zekâ Veri Paylaşımı") }
+        static var promptTitle: String { L("Share Your Messages with Google Gemini?", "Mesajların Google Gemini ile Paylaşılsın mı?") }
         static var promptMessage: String {
-            L("The mood message you write is sent to the Google Gemini AI service for analysis. Do you approve?",
-              "Yazdığınız ruh hali mesajı analiz için Google Gemini yapay zekâ servisine gönderilir. Onaylıyor musunuz?")
+            L("Mood Chat uses a third-party AI service. We need your permission before anything is sent to it.",
+              "Ruh Hali Sohbeti üçüncü taraf bir yapay zekâ hizmeti kullanır. Bu hizmete herhangi bir veri göndermeden önce iznine ihtiyacımız var.")
         }
+        static var whatTitle: String { L("What is sent", "Ne gönderilir?") }
+        static var whatDetail: String {
+            L("The text of the messages you write in Mood Chat. Please don't include personal or sensitive information.",
+              "Ruh Hali Sohbeti'nde yazdığın mesajların metni. Lütfen kişisel veya hassas bilgi yazma.")
+        }
+        static var whoTitle: String { L("Who receives it", "Kime gönderilir?") }
+        static var whoDetail: String {
+            L("Google LLC, through its Gemini AI service. Messages pass through our own server, which does not store them.",
+              "Gemini yapay zekâ hizmeti aracılığıyla Google LLC'ye. Mesajlar kendi sunucumuzdan geçer, sunucumuzda saklanmaz.")
+        }
+        static var whyTitle: String { L("Why", "Neden gönderilir?") }
+        static var whyDetail: String {
+            L("To understand your mood, write a short reply and find music that fits.",
+              "Ruh halini anlamak, kısa bir yanıt yazmak ve sana uygun müziği bulmak için.")
+        }
+        static var useTitle: String { L("How Google may use it", "Google bunu nasıl kullanabilir?") }
+        static var useDetail: String {
+            L("We use the free version of Gemini. Google may use your messages and the replies to improve its products and AI models, and human reviewers may read them.",
+              "Gemini'nin ücretsiz sürümünü kullanıyoruz. Google, mesajlarını ve yanıtları ürünlerini ve yapay zekâ modellerini geliştirmek için kullanabilir; bunları insan incelemeciler okuyabilir.")
+        }
+        static var neverTitle: String { L("What is never sent to Google Gemini", "Google Gemini'ye asla gönderilmeyenler") }
+        static var neverDetail: String {
+            L("Your email, Apple ID, user ID, favorites and Apple Music data.",
+              "E-postan, Apple kimliğin, kullanıcı kimliğin, favorilerin ve Apple Music verilerin.")
+        }
+        static var choiceTitle: String { L("Your choice", "Seçim senin") }
+        static var choiceDetail: String {
+            L("If you choose Not Now, only Mood Chat stays off. You can change this anytime in Profile.",
+              "Şimdi Değil dersen yalnızca Ruh Hali Sohbeti kapalı kalır. Bunu istediğin zaman Profil'den değiştirebilirsin.")
+        }
+        static var googleTerms: String { L("Google Gemini API Terms", "Google Gemini API Şartları") }
         static var allow: String { L("Allow", "İzin Ver") }
         static var notNow: String { L("Not Now", "Şimdi Değil") }
 
@@ -147,20 +178,16 @@ enum AppStrings {
 
         static var toggleTitle: String { L("AI Data Sharing Permission", "Yapay Zekâ Veri Paylaşım İzni") }
 
-        // Shown instead of the Chat / Discovery tabs while consent is not granted.
-        static var lockedTitle: String { L("AI Features Are Locked", "Yapay Zekâ Özellikleri Kapalı") }
+        // Shown instead of the Chat tab while consent is not granted.
+        static var lockedTitle: String { L("Mood Chat Is Off", "Ruh Hali Sohbeti Kapalı") }
         static var lockedMessage: String {
-            L("Chat and swipe discovery send your mood to Google Gemini for analysis. Without your consent these features can't be used.",
-              "Sohbet ve kaydırarak keşif, ruh halini analiz için Google Gemini'ye gönderir. İznin olmadan bu özellikler kullanılamaz.")
+            L("Mood Chat needs your permission to share your messages with Google Gemini.",
+              "Ruh Hali Sohbeti'nin çalışması için mesajlarının Google Gemini ile paylaşılmasına izin vermen gerekir.")
         }
         static var lockedAllowButton: String { L("Allow AI Data Sharing", "Yapay Zekâ Veri Paylaşımına İzin Ver") }
-        static var lockedHint: String {
-            L("You can change this anytime in Profile → AI Data Sharing Permission.",
-              "Bunu istediğin zaman Profil → Yapay Zekâ Veri Paylaşım İzni bölümünden değiştirebilirsin.")
-        }
         static var toggleDescription: String {
-            L("Allows your mood messages to be sent to Google Gemini for analysis. When off, chat messages are not sent.",
-              "Ruh hali mesajlarınızın analiz için Google Gemini'ye gönderilmesine izin verir. Kapalıyken sohbet mesajları gönderilmez.")
+            L("Allows the text of your Mood Chat messages to be sent to Google LLC (Gemini AI). When off, nothing is sent.",
+              "Ruh Hali Sohbeti mesajlarının metninin Google LLC'ye (Gemini yapay zekâsı) gönderilmesine izin verir. Kapalıyken hiçbir şey gönderilmez.")
         }
     }
 

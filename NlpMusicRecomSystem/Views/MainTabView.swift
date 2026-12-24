@@ -67,7 +67,7 @@ struct MainTabView: View {
                         audioPlayer: audioPlayerViewModel
                     )
                 case .chat:
-                    // Chat and swipe both send data to Gemini: locked until the user consents.
+                    // Chat messages go to Gemini: locked until the user consents.
                     if AIConsentManager.shared.isGranted {
                         HomeView(
                             chatViewModel: chatViewModel,
@@ -78,14 +78,11 @@ struct MainTabView: View {
                         AIConsentRequiredView()
                     }
                 case .discovery:
-                    if AIConsentManager.shared.isGranted {
-                        DiscoveryContainerView(
-                            viewModel: discoveryViewModel,
-                            audioPlayer: audioPlayerViewModel
-                        )
-                    } else {
-                        AIConsentRequiredView()
-                    }
+                    // Swiping uses only our own recommendation server; nothing goes to Gemini.
+                    DiscoveryContainerView(
+                        viewModel: discoveryViewModel,
+                        audioPlayer: audioPlayerViewModel
+                    )
                 case .yourMusic:
                     FavoritesView(
                         viewModel: favoritesViewModel,

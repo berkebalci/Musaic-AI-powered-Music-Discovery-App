@@ -34,4 +34,6 @@ nonisolated struct ChatRequestDTO: Encodable, Sendable {
 nonisolated struct ChatResponseDTO: Decodable, Sendable {
     let reply: String
     let vector: [Double]
+    /// `true` when the server's content filter refused the message: show the reply without songs.
+    var filtered: Bool? = nil
 }

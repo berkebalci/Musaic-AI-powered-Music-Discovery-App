@@ -24,6 +24,9 @@ enum AppLinks {
     // MARK: - KVKK (Single link for both languages)
     static let kvkk = URL(string: "https://southern-salt-540.notion.site/Reesona-KVKK-4146d95b9efa80888759d2d1fa070e3a?source=copy_link")!
 
+    // MARK: - Third-party AI (Google Gemini)
+    static let geminiTerms = URL(string: "https://ai.google.dev/gemini-api/terms")!
+
     // MARK: - Localized Dynamic URLs
 
     static var privacyPolicy: URL {

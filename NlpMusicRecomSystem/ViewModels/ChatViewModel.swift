@@ -104,6 +104,12 @@ final class ChatViewModel: ObservableObject {
             // 5. Remove loading indicator
             messages.removeAll { $0.id == loadingMessage.id }
 
+            // The content filter refused the message: show only the fixed reply, no songs.
+            if response.filtered == true {
+                messages.append(ChatMessage.ai(response.reply))
+                return
+            }
+
             // 6. Try to get song recommendations using the new vector
             statusText = AppStrings.Chat.curatingStatus
 

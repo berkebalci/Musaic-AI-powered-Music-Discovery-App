@@ -15,11 +15,14 @@ nonisolated struct ConsentResponseDTO: Decodable, Sendable {
     let granted: Bool
     let updatedAt: String?
     let isSet: Bool
+    /// Missing on servers that predate consent versioning.
+    let version: Int?
 }
 
-/// Body of `PUT /api/consent`: `{"granted": true}` or `{"granted": false}`.
+/// Body of `PUT /api/consent`: `{"granted": true, "version": 2}`.
 nonisolated struct ConsentRequestDTO: Encodable, Sendable {
     let granted: Bool
+    let version: Int
 }
 
 /// Response from `PUT /api/consent` (`{"status": "success", "granted": true}`).

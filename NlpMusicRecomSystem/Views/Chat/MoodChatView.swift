@@ -23,7 +23,10 @@ struct MoodChatView: View {
                 // Messages scroll area
                 ScrollViewReader { scrollProxy in
                     ScrollView {
-                        LazyVStack(spacing: 12) {
+                        // Not lazy on purpose: LazyVStack + animated scrollTo + the repeating
+                        // typing animation sent layout into an endless loop once the chat
+                        // was taller than the screen. A chat session is short enough for VStack.
+                        VStack(spacing: 12) {
                             Spacer()
                                 .frame(height: 16)
 
@@ -59,8 +62,10 @@ struct MoodChatView: View {
                         }
                     }
                     .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: viewModel.messages.count) {
-                        if let lastId = viewModel.messages.last?.id {
+                    // Track the last ID, not the count: when a reply replaces the typing
+                    // bubble the count stays the same.
+                    .onChange(of: viewModel.messages.last?.id) { _, lastId in
+                        if let lastId {
                             withAnimation(.easeOut(duration: 0.3)) {
                                 scrollProxy.scrollTo(lastId, anchor: .bottom)
                             }
